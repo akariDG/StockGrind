@@ -1,0 +1,3354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Grind - Branch & Staff Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent-primary: #ec4899;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .accent-gradient {
+            background: linear-gradient(135deg, var(--accent-primary), #8b5cf6);
+        }
+
+        .accent-text {
+            color: var(--accent-primary);
+        }
+
+        .accent-bg {
+            background-color: var(--accent-primary);
+        }
+
+        .accent-border {
+            border-color: var(--accent-primary);
+        }
+
+        .accent-light-bg {
+            background-color: rgba(236, 72, 153, 0.08);
+        }
+
+        .active-nav {
+            background-color: #1e293b;
+            color: #ffffff !important;
+            border-left: 3px solid var(--accent-primary);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .glass-header {
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        .active-swatch {
+            ring: 3px #0f172a;
+            transform: scale(1.1);
+        }
+
+        /* SIDEBAR REDESIGN */
+        #sidebar { width: 224px; }
+        #sidebar .nav-btn { min-height: 46px; font-size: 14px; }
+        #sidebar .nav-btn i { font-size: 15px; }
+        #sidebar.sidebar-collapsed { width: 76px; }
+        #sidebar.sidebar-collapsed #sidebar-brand-text,
+        #sidebar.sidebar-collapsed .sidebar-section-label,
+        #sidebar.sidebar-collapsed .nav-btn span,
+        #sidebar.sidebar-collapsed .sidebar-user-meta,
+        #sidebar.sidebar-collapsed .sidebar-footer .nav-logout-label,
+        #sidebar.sidebar-collapsed #auto-po-status-badge,
+        #sidebar.sidebar-collapsed .sidebar-version { display: none !important; }
+        #sidebar.sidebar-collapsed .h-16 { justify-content: center; padding-left: 0; padding-right: 0; }
+        #sidebar.sidebar-collapsed nav { padding-left: 10px; padding-right: 10px; }
+        #sidebar.sidebar-collapsed .nav-btn { justify-content: center; padding-left: 0; padding-right: 0; }
+        #sidebar.sidebar-collapsed .nav-btn i { width: auto; }
+        #sidebar.sidebar-collapsed .sidebar-user-card { justify-content: center; padding-left: 0; padding-right: 0; }
+        #sidebar.sidebar-collapsed .sidebar-footer { padding-left: 10px; padding-right: 10px; }
+        #sidebar.sidebar-collapsed .sidebar-footer button { padding-left: 0; padding-right: 0; }
+        #sidebar.sidebar-collapsed .sidebar-footer button span { display: none; }
+        @media (max-width: 700px) { #sidebar { width: 76px; } #sidebar #sidebar-brand-text, #sidebar .sidebar-section-label, #sidebar .nav-btn span, #sidebar .sidebar-user-meta, #sidebar .sidebar-version, #sidebar #auto-po-status-badge { display:none !important; } #sidebar .h-16 { justify-content:center; padding-left:0; padding-right:0; } #sidebar nav { padding-left:10px; padding-right:10px; } #sidebar .nav-btn { justify-content:center; padding-left:0; padding-right:0; } }
+
+        /* SIDEBAR POLISH TRIAL — visual-only navigation improvements */
+        #sidebar {
+            background: linear-gradient(180deg, #111c31 0%, #0f172a 58%, #0c1425 100%) !important;
+            border-right: 1px solid rgba(148,163,184,.12);
+            box-shadow: 8px 0 28px rgba(2,6,23,.10);
+        }
+        #sidebar > div:first-child > .h-16 {
+            height: 64px;
+            padding-left: 18px;
+            padding-right: 14px;
+            border-bottom-color: rgba(148,163,184,.13);
+        }
+        #sidebar nav { padding: 18px 12px; }
+        #sidebar .sidebar-section-label {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 14px 10px 9px;
+            color: #71819a;
+            font-size: 9px;
+            letter-spacing: .16em;
+        }
+        #sidebar .sidebar-section-label::after {
+            content: "";
+            height: 1px;
+            flex: 1;
+            background: rgba(148,163,184,.13);
+        }
+        #sidebar .nav-btn {
+            position: relative;
+            min-height: 48px;
+            padding: 6px 11px;
+            margin: 3px 0;
+            gap: 12px;
+            border: 1px solid transparent;
+            border-radius: 11px;
+            color: #a8b5c9;
+            font-size: 13px;
+            letter-spacing: .005em;
+        }
+        #sidebar .nav-btn i {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            flex: 0 0 32px;
+            border-radius: 9px;
+            background: rgba(148,163,184,.08);
+            color: #94a3b8;
+            font-size: 14px;
+            transition: background .18s ease, color .18s ease;
+        }
+        #sidebar .nav-btn:hover {
+            background: rgba(148,163,184,.09);
+            border-color: rgba(148,163,184,.08);
+            color: #f8fafc;
+        }
+        #sidebar .nav-btn:hover i { background: rgba(236,72,153,.12); color: #f472b6; }
+        #sidebar .nav-btn.active-nav {
+            background: linear-gradient(90deg, rgba(236,72,153,.15), rgba(30,41,59,.96) 72%);
+            color: #fff !important;
+            border: 1px solid rgba(236,72,153,.20);
+            border-left: 1px solid rgba(236,72,153,.20);
+            box-shadow: inset 3px 0 0 var(--accent-primary), 0 5px 14px rgba(2,6,23,.12);
+            font-weight: 600;
+        }
+        #sidebar .nav-btn.active-nav i {
+            background: rgba(236,72,153,.18);
+            color: #f472b6;
+        }
+        #sidebar .sidebar-section-label.pt-5 { padding-top: 25px; }
+        #sidebar .sidebar-footer {
+            padding: 13px 12px 15px;
+            border-top-color: rgba(148,163,184,.14);
+            background: rgba(2,6,23,.12);
+        }
+        #sidebar .sidebar-user-card {
+            padding: 10px;
+            background: rgba(30,41,59,.68);
+            border-color: rgba(148,163,184,.14);
+        }
+        #sidebar .sidebar-user-avatar { background: rgba(236,72,153,.16); border-color: rgba(236,72,153,.22); color: #f9a8d4; }
+        #sidebar .sidebar-footer > button {
+            justify-content: flex-start;
+            padding: 9px 11px;
+            background: transparent;
+            border-color: transparent;
+        }
+        #sidebar .sidebar-footer > button:hover { background: rgba(244,63,94,.09); border-color: rgba(244,63,94,.12); }
+        #sidebar .sidebar-version { color: #64748b; }
+        #sidebar .sidebar-footer #auto-po-status-badge { font-size: 9px; }
+        #sidebar .sidebar-quick-overview {
+            background: linear-gradient(145deg, rgba(30,41,59,.72), rgba(15,23,42,.55));
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+        }
+        #sidebar .sidebar-quick-overview > div:first-child i { opacity: .9; }
+        #sidebar.sidebar-collapsed .sidebar-quick-overview { display: none !important; }
+        @media (max-width: 700px) { #sidebar .sidebar-quick-overview { display:none !important; } }
+        #sidebar.sidebar-collapsed nav { padding: 18px 10px; }
+        #sidebar.sidebar-collapsed .nav-btn { margin: 5px 0; }
+        #sidebar.sidebar-collapsed .nav-btn i { width: 34px; height: 34px; flex-basis: 34px; }
+        #sidebar.sidebar-collapsed > div:first-child > .h-16 {
+            height: 64px;
+            padding-left: 6px !important;
+            padding-right: 6px !important;
+            gap: 4px;
+            justify-content: center;
+            align-items: center;
+        }
+        #sidebar.sidebar-collapsed > div:first-child > .h-16 > div:first-child {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            flex: 0 0 36px;
+        }
+        #sidebar.sidebar-collapsed > div:first-child > .h-16 > button {
+            width: 24px;
+            height: 32px;
+            min-width: 24px;
+            flex: 0 0 24px;
+            margin-left: 0;
+        }
+
+
+        /* Reorder automation: unmistakable ON/OFF colors, driven by the existing checkbox. */
+        .reorder-auto-track { background: #64748b; transition: background-color .18s ease; position: relative; }
+        .reorder-auto-track::after { transform: translateX(0); transition: transform .18s ease; }
+        .reorder-auto-switch input:checked + .reorder-auto-track { background: #16a34a; }
+        .reorder-auto-switch input:checked + .reorder-auto-track::after { transform: translateX(20px); }
+        .reorder-auto-switch input:not(:checked) + .reorder-auto-track { background: #64748b; }
+        .reorder-auto-switch input:focus-visible + .reorder-auto-track { outline: 2px solid #a7f3d0; outline-offset: 2px; }
+        /* Keep every sidebar label and icon aligned to the same navigation grid. */
+        #sidebar nav .nav-btn { display: flex; align-items: center; justify-content: flex-start; padding-left: 11px; padding-right: 11px; gap: 12px; }
+        #sidebar nav .nav-btn > i { width: 32px; min-width: 32px; flex: 0 0 32px; }
+        #sidebar nav .nav-btn > span { margin: 0; white-space: nowrap; }
+        /* Wrap the longer label onto two lines while keeping the same type size as other nav items. */
+        #sidebar #nav-inventory > span { white-space: normal; flex: 1 1 auto; min-width: 0; line-height: 1.15; text-align: left !important; align-self: center; }
+        #sidebar .sidebar-quick-overview { padding: 13px; }
+        #sidebar .sidebar-quick-overview .overview-note { color: #8492a8; }
+
+                /* DARK THEME FIXES */
+        .dark-theme {
+            background-color: #0f172a !important;
+            color: #f8fafc !important;
+        }
+
+        .dark-theme .bg-white {
+            background-color: #1e293b !important;
+            color: #f8fafc !important;
+            border-color: #334155 !important;
+        }
+
+        .dark-theme .glass-header {
+            background: rgba(15, 23, 42, 0.85) !important;
+            border-color: #334155 !important;
+        }
+
+        .dark-theme input, 
+        .dark-theme select {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+        }
+
+        .dark-theme thead {
+            background-color: #0f172a !important;
+            color: #94a3b8 !important;
+        }
+
+        .dark-theme tbody tr {
+            border-color: #334155 !important;
+        }
+
+        .dark-theme .text-slate-800,
+        .dark-theme .text-slate-900,
+        .dark-theme .text-slate-700,
+        .dark-theme .text-slate-600 {
+            color: #f1f5f9 !important;
+        }
+
+        .dark-theme .text-slate-500,
+        .dark-theme .text-slate-400 {
+            color: #94a3b8 !important;
+        }
+
+        .dark-theme .bg-slate-50 {
+            background-color: #0f172a !important;
+        }
+
+        .dark-theme #notifications-dropdown,
+        .dark-theme #notifications-dropdown .bg-white {
+            background-color: #1e293b !important;
+            color: #f8fafc !important;
+            border-color: #334155 !important;
+        }
+        .dark-theme #notifications-dropdown .bg-slate-50 {
+            background-color: #0f172a !important;
+        }
+        .dark-theme #notifications-dropdown .hover\:bg-slate-50:hover {
+            background-color: #334155 !important;
+        }
+        .dark-theme #notifications-dropdown .text-slate-800,
+        .dark-theme #notifications-dropdown .text-slate-700,
+        .dark-theme #notifications-dropdown .text-slate-600 {
+            color: #f1f5f9 !important;
+        }
+        .dark-theme #notifications-dropdown .text-slate-500,
+        .dark-theme #notifications-dropdown .text-slate-400 {
+            color: #cbd5e1 !important;
+        }
+        .dark-theme #notifications-dropdown .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #334155 !important;
+        }
+        .dark-theme #toast-container > div {
+            border-color: #334155 !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden">
+
+    <!-- AUTHENTICATION VIEW -->
+    <div id="auth-screen" class="min-h-screen flex flex-col justify-between bg-slate-50">
+        <header class="bg-[#0f172a] h-16 border-b border-slate-800 px-8 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg accent-gradient flex items-center justify-center text-white font-bold text-sm">
+                    <span class="font-sans font-extrabold text-xs leading-none tracking-tight text-white">SG</span>
+                </div>
+                <div>
+                    <h1 class="text-white font-bold text-base leading-none">Stock Grind</h1>
+                    <span class="text-[10px] text-slate-400 tracking-wider uppercase font-medium">BRANCH & STAFF PORTAL</span>
+                </div>
+            </div>
+            <span class="px-3 py-1 bg-slate-800 text-emerald-400 border border-slate-700 rounded-full text-xs font-semibold flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                System Online
+            </span>
+        </header>
+
+        <main class="flex-1 flex items-center justify-center p-6">
+            <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200/80 overflow-hidden">
+                <div class="bg-[#0f172a] p-6 text-white text-center">
+                    <h2 class="text-xl font-bold">Stock Grind <span class="text-[10px] align-middle ml-1 px-2 py-0.5 rounded-full bg-slate-800 text-sky-300 font-semibold tracking-wider">BRANCH &amp; STAFF</span></h2>
+                    <p class="text-xs text-slate-400 mt-1">Sign in, or request a Branch Manager / Inventory Staff account</p>
+                    
+                    <div class="grid grid-cols-2 bg-slate-900/80 p-1 rounded-xl mt-5 text-xs font-semibold">
+                        <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-lg text-white bg-slate-800 shadow-sm transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-arrow-right-to-bracket text-xs"></i>
+                            <span>Log in</span>
+                        </button>
+                        <button type="button" id="auth-tab-signup" onclick="switchAuthTab('signup')" class="py-2.5 rounded-lg text-slate-400 hover:text-white transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-user-plus text-xs"></i>
+                            <span>Sign Up</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- LOGIN FORM -->
+                <div id="auth-form-login" class="p-6 space-y-4">
+                    <form onsubmit="handleLoginSubmit(event)" class="space-y-3.5 text-xs">
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1 uppercase tracking-wider text-[10px]">WORK EMAIL ADDRESS</label>
+                            <div class="relative">
+                                <i class="fa-regular fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="email" id="login-email" required placeholder="name@company.com" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block font-semibold text-slate-600 uppercase tracking-wider text-[10px]">PASSWORD</label>
+                                <button type="button" onclick="handleForgotPassword()" class="text-blue-600 text-[11px] font-medium hover:underline">Forgot password?</button>
+                            </div>
+                            <div class="relative">
+                                <i class="fa-regular fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="password" id="login-password" required placeholder="••••••••" class="w-full pl-9 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500">
+                                <button type="button" onclick="togglePasswordVisibility('login-password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 pt-1">
+                            <input type="checkbox" id="remember-me" class="rounded border-slate-300 accent-blue-600">
+                            <label for="remember-me" class="text-slate-600 text-xs cursor-pointer">Remember this device</label>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs transition-all shadow-md flex items-center justify-center gap-2">
+                            <span>Sign In to Dashboard</span>
+                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- SIGNUP FORM -->
+                <div id="auth-form-signup" class="p-6 space-y-3.5 text-xs hidden">
+                    <form onsubmit="handleSignupSubmit(event)" class="space-y-3">
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1 uppercase tracking-wider text-[10px]">FULL NAME</label>
+                            <div class="relative">
+                                <i class="fa-regular fa-user absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="text" id="signup-name" required placeholder="Enter full name" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1 uppercase tracking-wider text-[10px]">WORK EMAIL ADDRESS</label>
+                            <div class="relative">
+                                <i class="fa-regular fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="email" id="signup-email" required placeholder="name@company.com" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1 uppercase tracking-wider text-[10px]">PREFERRED ROLE</label>
+                            <div class="relative">
+                                <i class="fa-regular fa-shield-halved absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <select id="signup-role" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500 appearance-none">
+                                    <option>Branch Manager</option>
+                                    <option>Inventory Staff</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1 uppercase tracking-wider text-[10px]">CREATE PASSWORD</label>
+                            <div class="relative">
+                                <i class="fa-regular fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="password" id="signup-password" oninput="checkPasswordStrength(this.value)" required placeholder="At least 8 characters" class="w-full pl-9 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500">
+                                <button type="button" onclick="togglePasswordVisibility('signup-password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] text-slate-400 mt-1">
+                                <span>Strength:</span>
+                                <span id="password-strength-label" class="font-medium text-slate-500">Too Short</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1 uppercase tracking-wider text-[10px]">CONFIRM PASSWORD</label>
+                            <div class="relative">
+                                <i class="fa-regular fa-circle-check absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="password" id="signup-confirm-password" required placeholder="Repeat password" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 pt-1">
+                            <input type="checkbox" id="accept-terms" required class="rounded border-slate-300 accent-blue-600">
+                            <label for="accept-terms" class="text-slate-600 text-xs cursor-pointer">I accept the <a href="#" class="text-blue-600 hover:underline">Terms of Service</a> and <a href="#" class="text-blue-600 hover:underline">Security Policies</a>.</label>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs transition-all shadow-md flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-user-plus text-[10px]"></i>
+                            <span>Register Account</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+
+        <footer class="h-12 border-t border-slate-200 bg-white px-8 flex items-center justify-between text-xs text-slate-400">
+            <span>© Stock Grind Inc. All rights reserved.</span>
+            <div class="flex items-center gap-4">
+                <a href="#" class="hover:text-slate-600">Privacy Policy</a>
+                <span>•</span>
+                <a href="#" class="hover:text-slate-600">Security Specs</a>
+                <span>•</span>
+                <a href="#" class="hover:text-slate-600">Support</a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- MAIN SYSTEM APP -->
+    <div id="app" class="flex h-screen overflow-hidden hidden">
+        <aside id="sidebar" class="w-56 bg-[#0f172a] text-slate-300 flex flex-col justify-between transition-all duration-300 z-30 shrink-0 sidebar-expanded">
+            <div>
+                <div class="h-16 flex items-center px-6 gap-3 border-b border-slate-800/80">
+                    <div class="w-9 h-9 rounded-xl accent-gradient flex items-center justify-center text-white font-bold text-lg shadow-lg">
+                        <i class="fa-solid font-bold text-sm text-white">SG</i>
+                    </div>
+                    <span id="sidebar-brand-text" class="text-xl font-bold tracking-tight text-white">Stock<span class="accent-text">Grind</span></span>
+                    <button type="button" onclick="toggleSidebar()" class="ml-auto w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center transition-all" title="Collapse sidebar" aria-label="Collapse sidebar">
+                        <i id="sidebar-collapse-icon" class="fa-solid fa-angles-left text-xs"></i>
+                    </button>
+                </div>
+
+                <nav class="p-3 space-y-1">
+                    <div class="sidebar-section-label px-3 pt-3 pb-2 text-[10px] font-bold tracking-[0.14em] text-slate-500">MAIN MENU</div>
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" title="Overview of stock, alerts and trends" class="nav-btn active-nav w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-all duration-200">
+                        <i class="fa-solid fa-chart-pie w-5 text-center accent-text"></i>
+                        <span>Dashboard</span>
+                    </button>
+
+                    <button onclick="switchTab('inventory')" id="nav-inventory" title="Inventory, branches, and orders / dispatch" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-all duration-200 hover:bg-slate-800/60 hover:text-white text-slate-400">
+                        <i class="fa-solid fa-boxes-stacked w-5 text-center"></i>
+                        <span>Inventory<br>Management</span>
+                    </button>
+
+                    <button onclick="switchTab('reports')" id="nav-reports" title="Export inventory reports as CSV or PDF" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-all duration-200 hover:bg-slate-800/60 hover:text-white text-slate-400">
+                        <i class="fa-solid fa-file-invoice w-5 text-center"></i>
+                        <span>Reports / Exports</span>
+                    </button>
+
+                    <div class="sidebar-section-label px-3 pt-5 pb-2 text-[10px] font-bold tracking-[0.14em] text-slate-500">PREFERENCES</div>
+                    <button onclick="switchTab('settings')" id="nav-settings" title="Theme, company profile and stock rules" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-all duration-200 hover:bg-slate-800/60 hover:text-white text-slate-400">
+                        <i class="fa-solid fa-gear w-5 text-center"></i>
+                        <span>Settings</span>
+                    </button>
+                </nav>
+
+                <!-- SIDEBAR QUICK OVERVIEW: uses existing dashboard metrics -->
+                <div id="sidebar-quick-overview" class="sidebar-quick-overview mx-3 mt-5 rounded-xl border border-slate-700/60 p-3">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-[10px] font-bold tracking-[0.14em] text-slate-400">AT A GLANCE</span>
+                        <i class="fa-solid fa-chart-simple text-pink-300 text-xs"></i>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] text-slate-400 flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-amber-300 w-3"></i>Low stock</span>
+                            <span id="sidebar-low-stock-count" class="text-xs font-semibold text-white tabular-nums">0</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] text-slate-400 flex items-center gap-2"><i class="fa-solid fa-truck-fast text-violet-300 w-3"></i>Active dispatches</span>
+                            <span id="sidebar-active-dispatch-count" class="text-xs font-semibold text-white tabular-nums">0</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] text-slate-400 flex items-center gap-2"><i class="fa-solid fa-code-branch text-sky-300 w-3"></i>Branches</span>
+                            <span id="sidebar-branch-count" class="text-xs font-semibold text-white tabular-nums">0</span>
+                        </div>
+                        <div class="h-px bg-slate-700/70"></div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] text-slate-400 flex items-center gap-2"><i class="fa-solid fa-boxes-stacked text-cyan-300 w-3"></i>Total stock units</span>
+                            <span id="sidebar-total-units" class="text-xs font-semibold text-white tabular-nums">0</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] text-slate-400 flex items-center gap-2"><i class="fa-solid fa-coins text-amber-300 w-3"></i>Stock value</span>
+                            <span id="sidebar-stock-value" class="text-xs font-semibold text-white tabular-nums">₱0.00</span>
+                        </div>
+                    </div>
+                    <p class="mt-3 pt-2 border-t border-slate-700/60 text-[10px] leading-relaxed text-slate-500">A quick snapshot of stock levels and branch activity.</p>
+                </div>
+            </div>
+
+            <div class="sidebar-footer p-3 border-t border-slate-800/80 space-y-3">
+                <div class="sidebar-user-card flex items-center gap-2.5 px-2 py-3 bg-slate-800/50 rounded-xl border border-slate-700/50 min-w-0">
+                    <div class="sidebar-user-avatar w-9 h-9 rounded-full bg-slate-700 border border-slate-600 flex items-center justify-center text-white shrink-0"><i class="fa-solid fa-user text-sm"></i></div>
+                    <div class="sidebar-user-meta min-w-0 flex-1">
+                        <div class="text-xs font-semibold text-white truncate" id="user-display-name">User Name</div>
+                        <div class="text-[10px] accent-text font-medium truncate" id="user-display-role">Role</div>
+                        <div class="text-[10px] text-slate-400 truncate" id="user-display-branch">All Branches</div>
+                    </div>
+                </div>
+                <button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-rose-400 text-xs font-semibold transition-all border border-slate-700/60">
+                    <i class="fa-solid fa-right-from-bracket text-xs"></i>
+                    <span class="nav-logout-label">Log Out</span>
+                </button>
+                <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
+                    <span class="sidebar-version">Stock Grind v2.5.0 · Branch &amp; Staff</span>
+                    <span id="auto-po-status-badge" class="px-1.5 py-0.5 bg-emerald-950 text-emerald-400 rounded text-[10px] font-semibold border border-emerald-800/50">Auto-PO: ON</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto custom-scrollbar bg-slate-50">
+            <header class="glass-header sticky top-0 z-20 h-16 border-b border-slate-200/80 px-6 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-4">
+                    <h1 id="page-title" class="text-lg font-bold text-slate-800 tracking-tight">Dashboard Overview</h1>
+                    <span id="active-branch-badge" class="px-2.5 py-1 text-xs font-medium rounded-full accent-light-bg accent-text border accent-border flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
+                        <span id="connected-count-badge">0 Hubs Connected</span>
+                    </span>
+                </div>
+
+                <!-- APPEARANCE CONTROL NEXT TO NOTIFICATIONS -->
+                <div class="relative flex items-center gap-2">
+                    <div class="relative">
+                        <button type="button" onclick="toggleThemeMode()" class="p-2 text-slate-500 hover:text-slate-700 focus:outline-none rounded-xl hover:bg-slate-100 transition-all" title="Switch light/dark mode" aria-label="Switch light/dark mode">
+                            <i class="fa-solid fa-circle-half-stroke text-lg"></i>
+                        </button>
+                    </div>
+                    <!-- NOTIFICATION CENTER ICON & DROPDOWN -->
+                    <div class="relative">
+                    <button onclick="toggleNotificationsMenu()" class="relative p-2 text-slate-500 hover:text-slate-700 focus:outline-none rounded-xl hover:bg-slate-100 transition-all">
+                        <i class="fa-regular fa-bell text-lg"></i>
+                        <span id="notification-badge" class="absolute top-1 right-1 w-4 h-4 bg-rose-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center hidden">0</span>
+                    </button>
+
+                    <div id="notifications-dropdown" class="absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 hidden overflow-hidden">
+                        <div class="p-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                            <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Notifications</h4>
+                            <button onclick="markAllNotificationsRead()" class="text-[10px] accent-text font-semibold hover:underline">Mark as Read</button>
+                        </div>
+                        <div id="notifications-list" class="max-h-64 overflow-y-auto custom-scrollbar divide-y divide-slate-100 text-xs">
+                            <div class="p-4 text-center text-slate-400">No new notifications</div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-6 space-y-6 flex-1">
+                <section id="view-dashboard" class="tab-content space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm relative overflow-hidden group hover:border-slate-300 transition-all">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-bold text-slate-600">Low Stock Alerts</span>
+                                <div class="w-9 h-9 rounded-xl accent-light-bg accent-text flex items-center justify-center text-sm font-bold">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3 flex items-baseline gap-2">
+                                <span class="text-5xl font-extrabold text-slate-900" id="stat-low-stock">0</span>
+                                <span class="text-sm font-medium accent-text accent-light-bg px-2 py-0.5 rounded-full">Requires Restock</span>
+                            </div>
+                            <p class="text-sm text-slate-500 mt-2">Below alert threshold limit</p>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm transition-all">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-bold text-slate-600">Active Dispatches</span>
+                                <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-sm font-bold">
+                                    <i class="fa-solid fa-boxes-packing"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3 flex items-baseline gap-2">
+                                <span class="text-5xl font-extrabold text-slate-900" id="stat-active-orders">0</span>
+                                <span class="text-sm font-medium text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">Pending & Transit</span>
+                            </div>
+                            <p class="text-sm text-slate-500 mt-2">Cross-hub inventory dispatches</p>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm transition-all">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-bold text-slate-600">Inventory Value</span>
+                                <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm font-bold">
+                                    <i class="fa-solid fa-wallet"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3 flex items-baseline gap-2">
+                                <span class="text-5xl font-extrabold text-slate-900" id="stat-total-value">₱0.00</span>
+                            </div>
+                            <p class="text-sm text-slate-500 mt-2">Calculated live valuation</p>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm transition-all">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-bold text-slate-600">Active Branches</span>
+                                <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold">
+                                    <i class="fa-solid fa-network-wired"></i>
+                                </div>
+                            </div>
+                            <div class="mt-3 flex items-baseline gap-2">
+                                <span class="text-5xl font-extrabold text-slate-900" id="stat-branches-count">0</span>
+                                <span class="text-sm font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">Operational</span>
+                            </div>
+                            <p class="text-sm text-slate-500 mt-2" id="stat-branches-list">No active locations</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border-2 border-rose-200 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-rose-100 flex items-center justify-between gap-3 flex-wrap">
+                            <div class="flex items-center gap-3">
+                                <span class="inline-flex items-center gap-2 px-3 py-1 bg-rose-600 text-white text-sm font-bold rounded-full"><i class="fa-solid fa-triangle-exclamation"></i>Low Stock</span>
+                                <h3 class="text-lg font-bold text-slate-800">Items to restock first</h3>
+                            </div>
+                            <p class="text-sm text-slate-500">Lowest stock is listed first</p>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-base">
+                                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 text-sm"><tr>
+                                    <th class="py-3 px-5 font-semibold">Product</th><th class="py-3 px-5 font-semibold">Branch</th>
+                                    <th class="py-3 px-5 font-semibold text-right">Stock left</th><th class="py-3 px-5 font-semibold text-center">Status</th><th class="py-3 px-5 font-semibold text-center">Action</th>
+                                </tr></thead>
+                                <tbody id="low-stock-body" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-slate-800">Recent System Activity & Logs</h3>
+                            <button onclick="switchTab('inventory')" class="text-sm accent-text font-semibold hover:underline">View All Inventory →</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50/70 text-slate-500 border-b border-slate-100">
+                                    <tr>
+                                        <th class="py-3 px-5 font-semibold">BRANCH HUB</th>
+                                        <th class="py-3 px-5 font-semibold">ITEM / SKU</th>
+                                        <th class="py-3 px-5 font-semibold">ACTION TYPE</th>
+                                        <th class="py-3 px-5 font-semibold">TIMESTAMP</th>
+                                        <th class="py-3 px-5 font-semibold">STATUS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-activity-body" class="divide-y divide-slate-100 text-slate-700">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-inventory" class="tab-content hidden space-y-6">
+                    <div class="flex flex-wrap gap-2 bg-white p-2 rounded-xl border border-slate-200/80 shadow-sm">
+                        <button onclick="switchTab('inventory')" data-inventory-subtab="inventory" class="inventory-subtab px-4 py-2 rounded-lg text-sm font-semibold transition-colors">Inventory</button>
+                        <button onclick="switchTab('branches')" data-inventory-subtab="branches" class="inventory-subtab px-4 py-2 rounded-lg text-sm font-semibold transition-colors">Branches</button>
+                        <button onclick="switchTab('orders')" data-inventory-subtab="orders" class="inventory-subtab px-4 py-2 rounded-lg text-sm font-semibold transition-colors">Orders / Dispatch</button>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <div class="flex items-center gap-3 flex-1">
+                            <div class="relative flex-1 max-w-xs">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                                <input type="text" id="inventory-search" oninput="debouncedInventorySearch()" aria-label="Search by product name or SKU" placeholder="Search product name or SKU..." class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none">
+                            </div>
+                            <select id="inventory-filter-branch" onchange="renderInventoryTable(true)" class="bg-slate-50 border border-slate-200 text-sm text-slate-700 rounded-xl py-2 px-3 focus:outline-none">
+                                <option value="ALL">All Branches</option>
+                            </select>
+                        </div>
+                        <span class="hidden lg:block text-sm text-slate-500">Low-stock items are listed first</span>
+                        <button id="btn-add-inventory" onclick="openModal('inventory-modal')" class="accent-gradient hover:opacity-95 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Add New Item</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-base">
+                                <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 text-sm">
+                                    <tr>
+                                        <th class="py-4 px-6 font-semibold">Product Name</th>
+                                        <th class="py-4 px-6 font-semibold">SKU / Code</th>
+                                        <th class="py-4 px-6 font-semibold">Category</th>
+                                        <th class="py-4 px-6 font-semibold">Target Branch</th>
+                                        <th class="py-4 px-6 font-semibold text-right">Stock Qty</th>
+                                        <th class="py-4 px-6 font-semibold text-right">Unit Price</th>
+                                        <th class="py-4 px-6 font-semibold text-center">Status</th>
+                                        <th class="py-4 px-6 font-semibold text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventory-table-body" class="divide-y divide-slate-100 text-slate-700">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-800">Inventory Stock History</h3>
+                                <p class="text-xs text-slate-500 mt-1">Review stock additions, updates, and removals over time</p>
+                            </div>
+                            <select id="inventory-history-range" onchange="renderInventoryHistory()" class="bg-slate-50 border border-slate-200 text-sm rounded-lg px-3 py-2">
+                                <option value="all">All History</option>
+                                <option value="today">Today</option>
+                                <option value="7">Last 7 Days</option>
+                                <option value="30">Last 30 Days</option>
+                                <option value="365">Last 12 Months</option>
+                            </select>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 text-slate-500 text-xs"><tr>
+                                    <th class="py-3 px-5">DATE & TIME</th><th class="py-3 px-5">PRODUCT / SKU</th><th class="py-3 px-5">BRANCH</th><th class="py-3 px-5">ACTIVITY</th><th class="py-3 px-5 text-right">STOCK CHANGE</th><th class="py-3 px-5">USER</th>
+                                </tr></thead>
+                                <tbody id="inventory-history-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-branches" class="tab-content hidden space-y-6">
+                    <div class="flex flex-wrap gap-2 bg-white p-2 rounded-xl border border-slate-200/80 shadow-sm">
+                        <button onclick="switchTab('inventory')" data-inventory-subtab="inventory" class="inventory-subtab px-4 py-2 rounded-lg text-sm font-semibold transition-colors">Inventory</button>
+                        <button onclick="switchTab('branches')" data-inventory-subtab="branches" class="inventory-subtab px-4 py-2 rounded-lg text-sm font-semibold transition-colors">Branches</button>
+                        <button onclick="switchTab('orders')" data-inventory-subtab="orders" class="inventory-subtab px-4 py-2 rounded-lg text-sm font-semibold transition-colors">Orders / Dispatch</button>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-800">Operational Branches</h2>
+                            <p class="text-sm text-slate-500">Monitor Storage Capacity, Branch Leads, and Stock Limits</p>
+                        </div>
+                        <button id="btn-add-branch" onclick="openModal('branch-modal')" class="accent-gradient hover:opacity-95 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md flex items-center gap-2">
+                            <i class="fa-solid fa-building-circle-check"></i>
+                            <span>Add New Branch</span>
+                        </button>
+                    </div>
+
+                    <div id="branches-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    </div>
+                </section>
+
+                <section id="view-orders" class="tab-content hidden space-y-6">
+                    <div class="flex flex-wrap gap-2 bg-white p-2 rounded-xl border border-slate-200/80 shadow-sm">
+                        <button onclick="switchTab('inventory')" data-inventory-subtab="inventory" class="inventory-subtab px-4 py-2 rounded-lg text-sm font-semibold transition-colors">Inventory</button>
+                        <button onclick="switchTab('branches')" data-inventory-subtab="branches" class="inventory-subtab px-4 py-2 rounded-lg text-sm font-semibold transition-colors">Branches</button>
+                        <button onclick="switchTab('orders')" data-inventory-subtab="orders" class="inventory-subtab px-4 py-2 rounded-lg text-sm font-semibold transition-colors">Orders / Dispatch</button>
+                    </div>
+
+                    <div class="flex items-center justify-between bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <h2 class="text-base font-bold text-slate-800">Pending & Dispatched Transfer Orders</h2>
+                        <div class="flex items-center gap-3">
+                            <span class="px-3 py-1 accent-light-bg accent-text rounded-full text-xs font-semibold border accent-border" id="active-orders-count-badge">
+                                Active Queue: 0 Transfers
+                            </span>
+                            <button id="btn-add-order" onclick="openModal('order-modal')" class="accent-gradient text-white text-xs font-semibold px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus text-[10px]"></i>
+                                <span>Create Transfer</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 uppercase tracking-wider text-[11px]">
+                                    <tr>
+                                        <th class="py-3.5 px-6 font-semibold">Order ID</th>
+                                        <th class="py-3.5 px-6 font-semibold">Destination Hub</th>
+                                        <th class="py-3.5 px-6 font-semibold">Item Manifest</th>
+                                        <th class="py-3.5 px-6 font-semibold text-right">Items Count</th>
+                                        <th class="py-3.5 px-6 font-semibold text-right">Total Valuation</th>
+                                        <th class="py-3.5 px-6 font-semibold text-center">Status</th>
+                                        <th class="py-3.5 px-6 font-semibold text-center">Role Action / Receive Queue</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orders-table-body" class="divide-y divide-slate-100 text-slate-700">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-reports" class="tab-content hidden space-y-6">
+                    <div class="max-w-3xl mx-auto bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-6">
+                        <div class="border-b border-slate-100 pb-4">
+                            <h2 class="text-lg font-bold text-slate-800">Analytics & Reports Exporter</h2>
+                            <p class="text-xs text-slate-500">Generate customized inventory audit reports and branch metrics for external analysis</p>
+                        </div>
+
+                        <form id="report-form" onsubmit="handleDownloadReport(event)" class="space-y-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Target Branch Hub</label>
+                                    <select id="report-branch" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none">
+                                        <option value="All Branches">All Branches</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Date Time Range</label>
+                                    <select id="report-range" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none">
+                                        <option>Current Month</option>
+                                        <option>Last Quarter</option>
+                                        <option>Year to Date</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Export File Format</label>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <label class="flex items-center gap-2.5 p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100/80">
+                                        <input type="radio" name="report-format" value="csv" checked onchange="updateReportBtnLabel()" class="accent-checkbox">
+                                        <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                                            <i class="fa-solid fa-file-csv text-base text-emerald-600"></i>
+                                            <span>CSV (Spreadsheet)</span>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center gap-2.5 p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100/80">
+                                        <input type="radio" name="report-format" value="pdf" onchange="updateReportBtnLabel()" class="accent-checkbox">
+                                        <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                                            <i class="fa-solid fa-file-pdf text-base text-pink-600"></i>
+                                            <span>PDF (Document)</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Target Report Contents</label>
+                                <div class="grid grid-cols-2 gap-3 text-xs">
+                                    <label class="flex items-center gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100/80">
+                                        <input type="checkbox" id="rep-inc-inventory" checked class="accent-checkbox rounded">
+                                        <span class="text-slate-700">Inventory Stock Levels & Valuation</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100/80">
+                                        <input type="checkbox" id="rep-inc-orders" checked class="accent-checkbox rounded">
+                                        <span class="text-slate-700">Dispatch Logs & Orders</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100/80">
+                                        <input type="checkbox" id="rep-inc-branches" checked class="accent-checkbox rounded">
+                                        <span class="text-slate-700">Branch Storage Status</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100/80">
+                                        <input type="checkbox" id="rep-inc-users" class="accent-checkbox rounded">
+                                        <span class="text-slate-700">User Access Roster</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button type="submit" id="download-report-btn" class="w-full accent-gradient text-white font-semibold py-3 rounded-xl shadow-lg hover:opacity-95 text-xs transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-download"></i>
+                                <span id="report-btn-text">Export & Download CSV Report</span>
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <section id="view-settings" class="tab-content hidden space-y-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 uppercase tracking-tight">System Settings & Preferences</h2>
+                        <p class="text-xs text-slate-500">Customize appearance, company profile, SKU formats, thresholds, and reorder automation rules.</p>
+                    </div>
+
+
+                    <form onsubmit="handleSaveSettings(event)" class="space-y-6">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div id="settings-user-management" class="space-y-4">
+                    <div class="flex items-center justify-between bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-800">User Access Control & Roles</h2>
+                            <p class="text-xs text-slate-500">Manage account privileges and branch staff assignments</p>
+                        </div>
+                        <button type="button" id="btn-add-user" onclick="openModal('user-modal')" class="accent-gradient text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-md flex items-center gap-2">
+                            <i class="fa-solid fa-user-plus"></i>
+                            <span>Add New User</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 uppercase tracking-wider text-[11px]">
+                                    <tr>
+                                        <th class="py-3.5 px-6 font-semibold">User Name</th>
+                                        <th class="py-3.5 px-6 font-semibold">Assigned Branch</th>
+                                        <th class="py-3.5 px-6 font-semibold">System Role</th>
+                                        <th class="py-3.5 px-6 font-semibold text-center">Status</th>
+                                        <th class="py-3.5 px-6 font-semibold text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table-body" class="divide-y divide-slate-100 text-slate-700">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+
+                            <div id="card-company" class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                                <div class="flex items-center gap-2 accent-text font-semibold text-xs uppercase tracking-wider">
+                                    <i class="fa-solid fa-building-columns"></i>
+                                    <span>Company Profile</span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">Company Name</label>
+                                        <input type="text" id="setting-company-name" placeholder="Enter Company Name" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">Tax ID / Reg No.</label>
+                                        <input type="text" id="setting-tax-id" placeholder="Enter Tax/Registration ID" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs outline-none">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Company Email</label>
+                                    <input type="email" id="setting-company-email" placeholder="admin@company.com" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Global HQ Address</label>
+                                    <input type="text" id="setting-hq-address" placeholder="Enter Company Address" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs outline-none">
+                                </div>
+                            </div>
+
+                            <div id="card-time-sync" class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                                <div class="flex items-center gap-2 accent-text font-semibold text-xs uppercase tracking-wider">
+                                    <i class="fa-solid fa-clock"></i>
+                                    <span>Time Synchronization</span>
+                                </div>
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold text-slate-800">Philippine Standard Time</p>
+                                        <p id="philippine-time-now" class="text-2xl font-bold tracking-tight text-slate-900 mt-1 tabular-nums">--:--:--</p>
+                                        <p id="philippine-date-now" class="text-xs text-slate-500 mt-0.5">Loading Philippine date...</p>
+                                        <p class="text-xs text-slate-500 mt-2">If the time shown in StockGrind is delayed or incorrect, press Sync Time to correct application timestamps.</p>
+                                        <p id="time-sync-status" class="text-[11px] text-slate-500 mt-2">Showing this device's time in Philippine Time (PHT).</p>
+                                    </div>
+                                    <button type="button" id="btn-sync-time" onclick="syncApplicationTime()" class="px-4 py-2 rounded-lg accent-bg text-white text-xs font-semibold hover:opacity-90 transition-all flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-rotate"></i><span>Sync Time</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="card-sku" class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                                <div class="flex items-center gap-2 accent-text font-semibold text-xs uppercase tracking-wider">
+                                    <i class="fa-solid fa-barcode"></i>
+                                    <span>SKU & Inventory Rules</span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">SKU Auto Prefix</label>
+                                        <input type="text" id="setting-sku-prefix" oninput="updateSkuPreview()" value="GS-" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs outline-none">
+                                        <p class="text-[10px] accent-text mt-1">Example output: <span id="sku-example-preview" class="font-mono font-bold">GS-1001</span></p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 mb-1">Low Stock Warning Threshold</label>
+                                        <input type="number" id="setting-threshold" value="10" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs outline-none">
+                                        <p class="text-[10px] text-slate-400 mt-1">Items below this count trigger critical reorder alerts.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="card-automations" class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <div class="flex items-center gap-2 accent-text font-semibold text-xs uppercase tracking-wider">
+                                    <i class="fa-regular fa-bell"></i>
+                                    <span>Automations & Recipient Alert List</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-medium text-slate-600">Reorder Automation</span>
+                                    <label class="reorder-auto-switch relative inline-flex items-center cursor-pointer" title="Turn automatic reordering on or off">
+                                        <input type="checkbox" id="setting-reorder-auto" checked class="sr-only peer">
+                                        <div class="reorder-auto-track w-10 h-5 rounded-full peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-emerald-300 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:border-white/70 after:rounded-full after:h-4 after:w-4 after:transition-all"></div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                                    <input type="checkbox" id="setting-show-email-panel" checked class="accent-checkbox rounded">
+                                    <span>Show Email Alert Recipients Panel</span>
+                                </label>
+
+                                <div id="email-panel-wrapper" class="accent-light-bg p-4 rounded-xl border accent-border space-y-3">
+                                    <label class="block text-xs font-semibold text-slate-700">Notification Emails (Press enter to add)</label>
+                                    
+                                    <div id="email-tags-container" class="flex flex-wrap items-center gap-2">
+                                    </div>
+
+                                    <div class="flex items-center gap-2">
+                                        <input type="email" id="new-email-input" placeholder="Add manager email e.g. manager@company.com" class="flex-1 p-2 bg-white border border-slate-200 rounded-lg text-xs outline-none">
+                                        <button type="button" id="btn-add-email" onclick="addNotificationEmail()" class="px-4 py-2 accent-bg text-white rounded-lg text-xs font-semibold transition-all hover:opacity-90">Add Email</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2">
+                            <button id="btn-clear-data" type="button" onclick="clearAllData()" class="px-4 py-2 border border-rose-200 text-rose-600 rounded-xl text-xs hover:bg-rose-50 transition-all">
+                                Clear All System Data
+                            </button>
+                            <button type="submit" id="btn-save-settings" class="px-6 py-2.5 accent-gradient text-white font-semibold rounded-xl text-xs shadow-lg hover:opacity-95 transition-all">
+                                Save System Configurations
+                            </button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-6 right-6 z-[60] space-y-3" aria-live="polite"></div>
+
+    <!-- MODAL CONTAINERS -->
+    <div id="inventory-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 id="inventory-modal-title" class="font-bold text-slate-800 text-sm">Add New Inventory Item</h3>
+                <button onclick="closeModal('inventory-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p id="inventory-modal-hint" class="text-sm text-slate-500"></p>
+            <form onsubmit="handleSaveItem(event)" class="space-y-3 text-sm">
+                <input type="hidden" id="modal-item-id">
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Product Name</label>
+                    <input type="text" id="modal-item-name" required class="w-full p-2 bg-slate-50 border rounded-lg outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">SKU</label>
+                        <input type="text" id="modal-item-sku" required class="w-full p-2 bg-slate-50 border rounded-lg outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Category</label>
+                        <select id="modal-item-category-select" onchange="handleCategorySelection(this.value)" class="w-full p-2 bg-slate-50 border rounded-lg outline-none mb-1">
+                            <option value="Electronics">Electronics</option>
+                            <option value="Apparel">Apparel</option>
+                            <option value="Perishables">Perishables</option>
+                            <option value="Raw Materials">Raw Materials</option>
+                            <option value="Office Supplies">Office Supplies</option>
+                            <option value="Equipment">Equipment</option>
+                            <option value="CUSTOM">+ Add Custom Category</option>
+                        </select>
+                        <input type="text" id="modal-item-category-custom" placeholder="Type custom category..." class="w-full p-2 bg-slate-50 border rounded-lg outline-none hidden">
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Stock Qty</label>
+                        <input type="number" id="modal-item-qty" required class="w-full p-2 bg-slate-50 border rounded-lg outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Price</label>
+                        <input type="number" step="0.01" id="modal-item-price" required class="w-full p-2 bg-slate-50 border rounded-lg outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Branch</label>
+                        <select id="modal-item-branch" class="w-full p-2 bg-slate-50 border rounded-lg outline-none">
+                        </select>
+                    </div>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('inventory-modal')" class="px-4 py-2 border rounded-lg">Cancel</button>
+                    <button type="submit" class="px-4 py-2 accent-gradient text-white rounded-lg font-semibold">Save Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="branch-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="font-bold text-slate-800 text-sm">Add New Branch Location</h3>
+                <button onclick="closeModal('branch-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="handleAddBranch(event)" class="space-y-3 text-sm">
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Branch Hub Name</label>
+                    <input type="text" id="modal-branch-name" required class="w-full p-2 bg-slate-50 border rounded-lg outline-none">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Branch Lead Manager</label>
+                    <input type="text" id="modal-branch-manager" required class="w-full p-2 bg-slate-50 border rounded-lg outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Storage Capacity</label>
+                        <input type="number" id="modal-branch-capacity" required class="w-full p-2 bg-slate-50 border rounded-lg outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Location City</label>
+                        <input type="text" id="modal-branch-location" required class="w-full p-2 bg-slate-50 border rounded-lg outline-none">
+                    </div>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('branch-modal')" class="px-4 py-2 border rounded-lg">Cancel</button>
+                    <button type="submit" class="px-4 py-2 accent-gradient text-white rounded-lg font-semibold">Create Branch</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="order-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="font-bold text-slate-800 text-sm">Initiate Transfer Order</h3>
+                <button onclick="closeModal('order-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="handleAddOrder(event)" class="space-y-3 text-sm">
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Destination Hub</label>
+                    <select id="modal-order-dest" class="w-full p-2 bg-slate-50 border rounded-lg outline-none">
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Manifest Details</label>
+                    <input type="text" id="modal-order-items" placeholder="e.g. Item Name x Quantity" required class="w-full p-2 bg-slate-50 border rounded-lg outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Items Count</label>
+                        <input type="number" id="modal-order-count" oninput="calculateOrderTotal()" required class="w-full p-2 bg-slate-50 border rounded-lg outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Unit Price (₱)</label>
+                        <input type="number" step="0.01" id="modal-order-unit-price" oninput="calculateOrderTotal()" placeholder="0.00" required class="w-full p-2 bg-slate-50 border rounded-lg outline-none">
+                    </div>
+                </div>
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
+                    <span class="font-medium text-slate-500">Calculated Total Valuation:</span>
+                    <span id="modal-order-calculated-val" class="font-bold accent-text text-sm">₱0.00</span>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('order-modal')" class="px-4 py-2 border rounded-lg">Cancel</button>
+                    <button type="submit" class="px-4 py-2 accent-gradient text-white rounded-lg font-semibold">Dispatch Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="user-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="font-bold text-slate-800 text-sm">Add New System User</h3>
+                <button onclick="closeModal('user-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="handleAddUser(event)" class="space-y-3 text-sm">
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Full Name</label>
+                    <input type="text" id="modal-user-name" required class="w-full p-2 bg-slate-50 border rounded-lg outline-none">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Email Address</label>
+                    <input type="email" id="modal-user-email" required class="w-full p-2 bg-slate-50 border rounded-lg outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Role</label>
+                        <select id="modal-user-role" class="w-full p-2 bg-slate-50 border rounded-lg outline-none">
+                            <option>Global Admin</option>
+                            <option>Branch Manager</option>
+                            <option>Inventory Staff</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Assigned Branch</label>
+                        <select id="modal-user-branch" class="w-full p-2 bg-slate-50 border rounded-lg outline-none">
+                            <option>All Branches</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('user-modal')" class="px-4 py-2 border rounded-lg">Cancel</button>
+                    <button type="submit" class="px-4 py-2 accent-gradient text-white rounded-lg font-semibold">Create Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showToast(message, type = 'success') {
+            const c = document.getElementById('toast-container');
+            if (!c) return;
+            const colors = { success: 'bg-emerald-600', error: 'bg-rose-600', info: 'bg-slate-800' };
+            const icons = { success: 'fa-circle-check', error: 'fa-circle-exclamation', info: 'fa-circle-info' };
+            const t = document.createElement('div');
+            t.setAttribute('role', 'status');
+            t.className = `${colors[type] || colors.info} text-white text-base font-semibold px-5 py-3.5 rounded-xl shadow-xl flex items-center gap-3`;
+            t.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span></span>`;
+            t.querySelector('span').textContent = message;
+            c.appendChild(t);
+            setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, 3500);
+        }
+
+        function reorderItem(id) {
+            const item = inventoryData.find(i => i.id === id);
+            if (!item) return;
+            openModal('order-modal');
+            document.getElementById('modal-order-dest').value = item.branch;
+            document.getElementById('modal-order-items').value = `${item.name} x ${Math.max(appSettings.lowStockThreshold * 3 - item.qty, 1)}`;
+            document.getElementById('modal-order-count').value = Math.max(appSettings.lowStockThreshold * 3 - item.qty, 1);
+            document.getElementById('modal-order-unit-price').value = item.price;
+            calculateOrderTotal();
+        }
+
+        const EMAILJS_PUBLIC_KEY = 'YOUR_PUBLIC_KEY';
+        const EMAILJS_SERVICE_ID = 'YOUR_SERVICE_ID';
+        const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID';
+
+        const _loaded = {};
+        function loadScript(src) {
+            if (!_loaded[src]) _loaded[src] = new Promise((res, rej) => {
+                const el = document.createElement('script');
+                el.src = src; el.onload = res; el.onerror = () => rej(new Error('Failed to load ' + src));
+                document.head.appendChild(el);
+            });
+            return _loaded[src];
+        }
+        function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+        const defaultSettings = {
+            themeMode: 'light',
+            companyName: '',
+            taxId: '',
+            companyEmail: '',
+            hqAddress: '',
+            currency: '₱',
+            skuPrefix: 'GS-',
+            lowStockThreshold: 10,
+            reorderAuto: true,
+            showEmailPanel: true,
+            notificationEmails: []
+        };
+
+        const defaultBranches = [];
+        const defaultInventory = [];
+        const defaultOrders = [];
+        const defaultUsers = [];
+        const defaultActivityLogs = [];
+        const defaultNotifications = [];
+
+        // ===== APP EDITION =====
+        // Both editions share the same data keys (sg_users, sg_inventory, ...) but keep separate sign-in sessions.
+        const APP_MODE = 'staff';
+        const APP_ALLOWED_ROLES = ['Branch Manager', 'Inventory Staff'];
+        const SESSION_KEY = 'sg_session_staff';
+        const OTHER_PORTAL_HINT = 'Global Admins must sign in through the Admin Console.';
+
+        const ROLE_PERMISSIONS = {
+            'Global Admin': {
+                allowedTabs: ['dashboard', 'inventory', 'branches', 'orders', 'reports', 'settings'],
+                canCreateItem: true,
+                canDeleteItem: true,
+                canCreateBranch: true,
+                canDeleteBranch: true,
+                canCreateOrder: true,
+                canDeleteOrder: true,
+                canCreateUser: true,
+                canDeleteUser: true,
+                canClearData: true,
+
+                canEditTheme: true,
+                canEditCompanyProfile: true,
+                canEditCurrencyUnits: true,
+                canEditSkuRules: true,
+                canEditAutomations: true
+            },
+            'Branch Manager': {
+                allowedTabs: ['dashboard', 'inventory', 'branches', 'orders', 'reports', 'settings'],
+                canCreateItem: true,
+                canDeleteItem: false,
+                canCreateBranch: false,
+                canDeleteBranch: false,
+                canCreateOrder: true,
+                canDeleteOrder: false,
+                canCreateUser: false,
+                canDeleteUser: false,
+                canClearData: false,
+
+                canEditTheme: true,
+                canEditCompanyProfile: false,
+                canEditCurrencyUnits: false,
+                canEditSkuRules: false,
+                canEditAutomations: true
+            },
+            'Inventory Staff': {
+                allowedTabs: ['dashboard', 'inventory', 'orders', 'settings'],
+                canCreateItem: true,
+                canDeleteItem: false,
+                canCreateBranch: false,
+                canDeleteBranch: false,
+                canCreateOrder: false,
+                canDeleteOrder: false,
+                canCreateUser: false,
+                canDeleteUser: false,
+                canClearData: false,
+
+                canEditTheme: true,
+                canEditCompanyProfile: false,
+                canEditCurrencyUnits: false,
+                canEditSkuRules: false,
+                canEditAutomations: false
+            }
+        };
+
+        let appSettings = { ...defaultSettings, ...(JSON.parse(localStorage.getItem('sg_settings')) || {}) };
+        // StockGrind uses Philippine pesos consistently; regional currency/unit options are removed.
+        appSettings.currency = '₱';
+        let appTimeOffsetMs = Number(localStorage.getItem('sg_time_offset_ms')) || 0;
+        let branchesData = JSON.parse(localStorage.getItem('sg_branches')) || defaultBranches;
+        let inventoryData = JSON.parse(localStorage.getItem('sg_inventory')) || defaultInventory;
+        let ordersData = JSON.parse(localStorage.getItem('sg_orders')) || defaultOrders;
+        let usersData = JSON.parse(localStorage.getItem('sg_users')) || defaultUsers;
+        let activityLogs = JSON.parse(localStorage.getItem('sg_logs')) || defaultActivityLogs;
+        let notificationsData = JSON.parse(localStorage.getItem('sg_notifications')) || defaultNotifications;
+        let pendingRoleRequests = JSON.parse(localStorage.getItem('sg_pending_role_requests')) || [];
+        let inventoryHistory = JSON.parse(localStorage.getItem('sg_inventory_history')) || [];
+        notificationsData = notificationsData.slice(0, 5).map(n => ({ ...n, read: !!n.read }));
+        let currentUser = null;
+
+        // Give every branch a unique identity so branches with the same name in
+        // different locations never share inventory, capacity, or transfer records.
+        branchesData.forEach((branch, index) => {
+            if (!branch.id) branch.id = `BR-${index + 1}-${Date.now().toString(36)}`;
+        });
+        const legacyBranchId = (value) => {
+            if (!value || value === 'All Branches' || value === 'ALL') return value;
+            const exactId = branchesData.find(branch => branch.id === value);
+            if (exactId) return exactId.id;
+            // Older saved records stored only the branch name. If names are
+            // duplicated, preserve legacy records under the first matching branch.
+            return branchesData.find(branch => branch.name === value)?.id || value;
+        };
+        const getBranchById = (id) => branchesData.find(branch => branch.id === id);
+        const branchDisplayName = (branchOrId) => {
+            const branch = typeof branchOrId === 'object' ? branchOrId : getBranchById(branchOrId);
+            return branch ? `${branch.name} - ${branch.location || 'Location not set'}` : (branchOrId || 'Unassigned');
+        };
+        inventoryData.forEach(item => { item.branch = legacyBranchId(item.branch); });
+        ordersData.forEach(order => { order.dest = legacyBranchId(order.dest); });
+        usersData.forEach(user => { user.branch = legacyBranchId(user.branch); });
+        if (currentUser?.branch) currentUser.branch = legacyBranchId(currentUser.branch);
+
+        let chartInstance = null;
+        saveAllState();
+
+        function saveAllState() {
+            localStorage.setItem('sg_settings', JSON.stringify(appSettings));
+            localStorage.setItem('sg_branches', JSON.stringify(branchesData));
+            localStorage.setItem('sg_inventory', JSON.stringify(inventoryData));
+            localStorage.setItem('sg_orders', JSON.stringify(ordersData));
+            localStorage.setItem('sg_users', JSON.stringify(usersData));
+            
+            if (activityLogs.length > 5) {
+                activityLogs = activityLogs.slice(0, 5);
+            }
+            localStorage.setItem('sg_logs', JSON.stringify(activityLogs));
+            
+            localStorage.setItem('sg_notifications', JSON.stringify(notificationsData.slice(0, 5)));
+            localStorage.setItem('sg_pending_role_requests', JSON.stringify(pendingRoleRequests));
+            localStorage.setItem('sg_inventory_history', JSON.stringify(inventoryHistory));
+            // Supabase Auth manages the authenticated session; never persist a user/password object here.
+            localStorage.removeItem(SESSION_KEY);
+        }
+
+        function addNotification(title, message, type = 'info') {
+            const newNotif = { id: Date.now(), title, message, time: getApplicationDate().toISOString(), type, read: false };
+            notificationsData.unshift(newNotif);
+            notificationsData = notificationsData.slice(0, 5);
+            saveAllState();
+            renderNotifications();
+        }
+
+        function markNotificationRead(id) {
+            const notification = notificationsData.find(n => String(n.id) === String(id));
+            if (notification) notification.read = true;
+            saveAllState();
+            renderNotifications();
+        }
+
+        function markAllNotificationsRead() {
+            notificationsData.forEach(n => n.read = true);
+            saveAllState();
+            renderNotifications();
+        }
+
+        function renderNotifications() {
+            const list = document.getElementById('notifications-list');
+            const badge = document.getElementById('notification-badge');
+            const unreadCount = notificationsData.filter(n => !n.read).length;
+            if (badge) {
+                badge.textContent = unreadCount;
+                badge.classList.toggle('hidden', unreadCount === 0);
+            }
+            if (!list) return;
+            if (!notificationsData.length) {
+                list.innerHTML = `<div class="p-4 text-center text-slate-400">No notifications</div>`;
+                return;
+            }
+            list.innerHTML = notificationsData.map(n => {
+                const date = n.time && n.time !== 'Just now' ? new Date(n.time).toLocaleString() : 'Just now';
+                return `<div class="p-3 ${n.read ? 'opacity-60' : 'hover:bg-slate-50'} transition-all flex items-start gap-2.5">
+                    <div class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${n.read ? 'bg-slate-300' : n.type === 'alert' ? 'bg-rose-500' : n.type === 'success' ? 'bg-emerald-500' : 'bg-blue-500'}"></div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-semibold text-slate-800 text-[11px]">${n.title}</div>
+                        <div class="text-slate-500 text-[10px] mt-0.5">${n.message}</div>
+                        <div class="text-slate-400 text-[9px] mt-1">${date}</div>
+                        ${n.requestId && currentUser?.role === 'Global Admin' && pendingRoleRequests.some(r => String(r.id) === String(n.requestId)) ? `
+                            <div class="flex gap-2 mt-2">
+                                <button onclick="decideRoleRequest('${n.requestId}', 'approved')" class="px-2.5 py-1 rounded-md bg-emerald-600 text-white text-[10px] font-semibold hover:bg-emerald-700">Accept</button>
+                                <button onclick="decideRoleRequest('${n.requestId}', 'denied')" class="px-2.5 py-1 rounded-md bg-rose-600 text-white text-[10px] font-semibold hover:bg-rose-700">Deny</button>
+                            </div>` : (n.read ? '<span class="text-[9px] text-slate-400 font-semibold">READ</span>' : `<button onclick="markNotificationRead('${n.id}')" class="mt-1 text-[10px] accent-text font-semibold hover:underline">Mark as Read</button>`)}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function decideRoleRequest(requestId, decision) {
+            if (!currentUser || currentUser.role !== 'Global Admin') {
+                alert('Permission Denied: Only a Global Admin can approve or deny role requests.');
+                return;
+            }
+            const request = pendingRoleRequests.find(r => String(r.id) === String(requestId));
+            if (!request || !['approved', 'denied'].includes(decision)) return;
+
+            if (decision === 'approved' && request.role === 'Data Manager') {
+                alert('The Data Manager role has been removed from the system. This request will be marked as denied.');
+                decision = 'denied';
+            }
+            if (decision === 'approved') {
+                const alreadyExists = usersData.some(u => u.email.toLowerCase() === request.email.toLowerCase());
+                if (alreadyExists) {
+                    alert('This email already has an account. The request will be marked as denied.');
+                    decision = 'denied';
+                } else {
+                    usersData.push({
+                        id: request.id,
+                        name: request.name,
+                        email: request.email,
+                        password: request.password,
+                        role: request.role,
+                        branch: 'All Branches',
+                        status: 'Active'
+                    });
+                }
+            }
+
+            pendingRoleRequests = pendingRoleRequests.filter(r => String(r.id) !== String(requestId));
+            const relatedNotif = notificationsData.find(n => String(n.requestId) === String(requestId));
+            if (relatedNotif) {
+                relatedNotif.read = true;
+                relatedNotif.title = decision === 'approved' ? 'Registration Approved' : 'Registration Denied';
+                relatedNotif.message = `${request.name}'s request for ${request.role} was ${decision}.`;
+                delete relatedNotif.requestId;
+            }
+            saveAllState();
+            renderNotifications();
+            renderUsersTable();
+            showToast(decision === 'approved' ? 'Registration approved. The user can now sign in.' : 'Registration request denied.', decision === 'approved' ? 'success' : 'info');
+        }
+
+        function toggleNotificationsMenu() {
+            const dropdown = document.getElementById('notifications-dropdown');
+            if (dropdown) dropdown.classList.toggle('hidden');
+        }
+
+        function clearNotifications() {
+            notificationsData = [];
+            saveAllState();
+            renderNotifications();
+            document.getElementById('notifications-dropdown')?.classList.add('hidden');
+        }
+
+        async function handleForgotPassword() {
+            const emailInput = document.getElementById('login-email').value.trim();
+            if (!emailInput) {
+                alert('Please enter your work email address in the field first.');
+                return;
+            }
+
+            if (EMAILJS_PUBLIC_KEY === 'YOUR_PUBLIC_KEY') {
+                alert(`A password reset link would be sent to: ${emailInput}.\n\n(Configure EmailJS keys in Design script to dispatch live Gmail messages).`);
+                return;
+            }
+
+            try {
+                await loadScript('https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js');
+                emailjs.init(EMAILJS_PUBLIC_KEY);
+            } catch (err) { alert('Could not load the email service. Check your internet connection.'); return; }
+            const resetToken = Math.floor(100000 + Math.random() * 900000);
+            const templateParams = {
+                to_email: emailInput,
+                user_name: emailInput.split('@')[0],
+                reset_code: resetToken,
+                system_name: "Stock Grind"
+            };
+
+            emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+                .then(() => {
+                    alert(`Password reset code successfully sent to ${emailInput}! Check your inbox.`);
+                })
+                .catch((error) => {
+                    console.error('EmailJS Error:', error);
+                    alert('Failed to send email. Please verify your EmailJS keys.');
+                });
+        }
+
+        function switchAuthTab(tab) {
+            const loginBtn = document.getElementById('auth-tab-login');
+            const signupBtn = document.getElementById('auth-tab-signup');
+            const loginForm = document.getElementById('auth-form-login');
+            const signupForm = document.getElementById('auth-form-signup');
+
+            if (tab === 'login') {
+                loginBtn.className = "py-2.5 rounded-lg text-white bg-slate-800 shadow-sm transition-all flex items-center justify-center gap-2";
+                signupBtn.className = "py-2.5 rounded-lg text-slate-400 hover:text-white transition-all flex items-center justify-center gap-2";
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+            } else {
+                signupBtn.className = "py-2.5 rounded-lg text-white bg-slate-800 shadow-sm transition-all flex items-center justify-center gap-2";
+                loginBtn.className = "py-2.5 rounded-lg text-slate-400 hover:text-white transition-all flex items-center justify-center gap-2";
+                signupForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            }
+        }
+
+        function togglePasswordVisibility(inputId) {
+            const field = document.getElementById(inputId);
+            if (!field) return;
+            field.type = field.type === 'password' ? 'text' : 'password';
+        }
+
+        function checkPasswordStrength(val) {
+            const label = document.getElementById('password-strength-label');
+            if (!label) return;
+
+            if (val.length === 0) {
+                label.textContent = "Too Short";
+                label.className = "font-medium text-slate-500";
+            } else if (val.length < 6) {
+                label.textContent = "Weak";
+                label.className = "font-medium text-pink-600";
+            } else if (val.length < 10) {
+                label.textContent = "Medium";
+                label.className = "font-medium text-amber-500";
+            } else {
+                label.textContent = "Strong";
+                label.className = "font-medium text-emerald-600";
+            }
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const pass = document.getElementById('login-password').value;
+
+            usersData = JSON.parse(localStorage.getItem('sg_users')) || [];
+
+            const existingUser = usersData.find(u => u.email.toLowerCase() === email && u.password === pass);
+
+            if (!existingUser) {
+                alert('Account not found or password incorrect! Please check your credentials or sign up.');
+                return;
+            }
+
+            if (!APP_ALLOWED_ROLES.includes(existingUser.role)) {
+                alert(existingUser.role === 'Data Manager'
+                    ? 'The Data Manager role is no longer available. Please contact a Global Admin.'
+                    : `Access denied for role "${existingUser.role}" here. ${OTHER_PORTAL_HINT}`);
+                return;
+            }
+
+            currentUser = {
+                name: existingUser.name,
+                email: existingUser.email,
+                role: existingUser.role,
+                branch: existingUser.branch || 'All Branches'
+            };
+
+            saveAllState();
+            addNotification('User Session Active', `Logged in as ${currentUser.name} (${currentUser.role})`, 'info');
+            launchDashboard();
+        }
+
+        function handleSignupSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim().toLowerCase();
+            const role = document.getElementById('signup-role').value;
+            if (!APP_ALLOWED_ROLES.includes(role)) { alert('Please choose Branch Manager or Inventory Staff.'); return; }
+            const pass = document.getElementById('signup-password').value;
+            const confirmPass = document.getElementById('signup-confirm-password').value;
+
+            if (pass !== confirmPass) {
+                alert('Passwords do not match.');
+                return;
+            }
+
+            usersData = JSON.parse(localStorage.getItem('sg_users')) || [];
+            pendingRoleRequests = JSON.parse(localStorage.getItem('sg_pending_role_requests')) || pendingRoleRequests;
+
+            const existingUser = usersData.find(u => u.email.toLowerCase() === email);
+            const existingRequest = pendingRoleRequests.find(r => r.email.toLowerCase() === email);
+            if (existingUser || existingRequest) {
+                alert(existingUser ? 'An account with this email already exists! Please log in.' : 'A registration request for this email is already pending.');
+                if (existingUser) {
+                    switchAuthTab('login');
+                    document.getElementById('login-email').value = email;
+                }
+                return;
+            }
+
+            const requestId = Date.now();
+            pendingRoleRequests.push({
+                id: requestId,
+                name,
+                email,
+                password: pass,
+                role,
+                requestedAt: getApplicationDate().toISOString()
+            });
+            saveAllState();
+            addNotification('Role Approval Required', `${name} (${email}) requested the role ${role}.`, 'alert');
+            const requestNotif = notificationsData.find(n => n.title === 'Role Approval Required' && n.message.includes(email));
+            if (requestNotif) requestNotif.requestId = requestId;
+            saveAllState();
+            renderNotifications();
+
+            showToast('Registration submitted. A Global Admin must approve your preferred role before you can sign in.', 'info');
+            alert('Your registration request has been sent to the Global Admin. You can sign in after your preferred role is approved.');
+            document.querySelector('#auth-form-signup form')?.reset();
+            switchAuthTab('login');
+            document.getElementById('login-email').value = email;
+        }
+
+        function refreshAuthMode() { /* no mode-specific auth changes in the Branch & Staff edition */ }
+
+        function launchDashboard() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app').classList.remove('hidden');
+
+            if (activityLogs.length > 5) {
+                activityLogs = activityLogs.slice(0, 5);
+                saveAllState();
+            }
+
+            applyRolePermissionsUI();
+            renderSettingsUI();
+            populateBranchDropdowns();
+            renderInventoryTable();
+            renderBranchesGrid();
+            renderOrdersTable();
+            renderUsersTable();
+            renderNotifications();
+            renderInventoryHistory();
+        }
+
+        function applyRolePermissionsUI() {
+            if (!currentUser) return;
+
+            const role = currentUser.role || 'Inventory Staff';
+            const perm = ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS['Inventory Staff'];
+
+            document.getElementById('user-display-name').textContent = currentUser.name;
+            document.getElementById('user-display-role').textContent = role;
+            document.getElementById('user-display-branch').textContent = currentUser.branch === 'All Branches' ? 'All Branches' : branchDisplayName(currentUser.branch);
+
+            const navTabs = ['dashboard', 'inventory', 'branches', 'orders', 'reports', 'settings'];
+            navTabs.forEach(tab => {
+                const navBtn = document.getElementById(`nav-${tab}`);
+                if (navBtn) {
+                    if (perm.allowedTabs.includes(tab)) {
+                        navBtn.classList.remove('hidden');
+                    } else {
+                        navBtn.classList.add('hidden');
+                    }
+                }
+            });
+
+            const btnAddInventory = document.getElementById('btn-add-inventory');
+            if (btnAddInventory) btnAddInventory.style.display = perm.canCreateItem ? '' : 'none';
+
+            const btnAddBranch = document.getElementById('btn-add-branch');
+            if (btnAddBranch) btnAddBranch.style.display = perm.canCreateBranch ? '' : 'none';
+
+            const btnAddOrder = document.getElementById('btn-add-order');
+            if (btnAddOrder) btnAddOrder.style.display = perm.canCreateOrder ? '' : 'none';
+
+            const userManagement = document.getElementById('settings-user-management');
+            if (userManagement) userManagement.style.display = perm.canCreateUser ? '' : 'none';
+            const btnAddUser = document.getElementById('btn-add-user');
+            if (btnAddUser) btnAddUser.style.display = perm.canCreateUser ? '' : 'none';
+
+            const btnClearData = document.getElementById('btn-clear-data');
+            if (btnClearData) btnClearData.style.display = perm.canClearData ? '' : 'none';
+
+            applySettingsControlRestrictions(perm);
+
+            const currentTab = perm.allowedTabs[0] || 'dashboard';
+            switchTab(currentTab);
+        }
+
+        function applySettingsControlRestrictions(perm) {
+            const toggleSectionState = (cardId, elementIds, isAllowed) => {
+                const card = document.getElementById(cardId);
+                if (card) {
+                    if (!isAllowed) {
+                        card.classList.add('opacity-60');
+                    } else {
+                        card.classList.remove('opacity-60');
+                    }
+                }
+
+                elementIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.disabled = !isAllowed;
+                        if (!isAllowed) {
+                            el.classList.add('cursor-not-allowed');
+                        } else {
+                            el.classList.remove('cursor-not-allowed');
+                        }
+                    }
+                });
+            };
+
+            const companyInputs = ['setting-company-name', 'setting-tax-id', 'setting-company-email', 'setting-hq-address'];
+            toggleSectionState('card-company', companyInputs, perm.canEditCompanyProfile);
+
+            const skuInputs = ['setting-sku-prefix', 'setting-threshold'];
+            toggleSectionState('card-sku', skuInputs, perm.canEditSkuRules);
+
+            const autoInputs = ['setting-reorder-auto', 'setting-show-email-panel', 'new-email-input'];
+            toggleSectionState('card-automations', autoInputs, perm.canEditAutomations);
+
+            const addEmailBtn = document.getElementById('btn-add-email');
+            if (addEmailBtn) {
+                addEmailBtn.disabled = !perm.canEditAutomations;
+                if (!perm.canEditAutomations) {
+                    addEmailBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                } else {
+                    addEmailBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            saveAllState();
+            refreshAuthMode();
+            document.getElementById('app').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+        }
+
+        function switchTab(tabId) {
+            if (currentUser) {
+                const role = currentUser.role || 'Inventory Staff';
+                const perm = ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS['Inventory Staff'];
+                
+                if (!perm.allowedTabs.includes(tabId)) {
+                    alert(`Access Restricted: Your role (${role}) does not have permission to view the ${tabId.toUpperCase()} page.`);
+                    tabId = 'dashboard';
+                }
+            }
+
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.add('hidden'));
+
+            const selectedTab = document.getElementById(`view-${tabId}`);
+            if (selectedTab) selectedTab.classList.remove('hidden');
+
+            const navButtons = document.querySelectorAll('.nav-btn');
+            navButtons.forEach(btn => {
+                btn.classList.remove('active-nav', 'bg-slate-800', 'text-white');
+                btn.classList.add('text-slate-400');
+            });
+
+            const activeNav = document.getElementById(['inventory', 'branches', 'orders'].includes(tabId) ? 'nav-inventory' : `nav-${tabId}`);
+            if (activeNav) {
+                activeNav.classList.add('active-nav', 'bg-slate-800', 'text-white');
+                activeNav.classList.remove('text-slate-400');
+            }
+
+            // Inventory, partner branches, and transfers are grouped under one Inventory area.
+            document.querySelectorAll('[data-inventory-subtab]').forEach(button => {
+                const isActive = button.dataset.inventorySubtab === tabId;
+                button.classList.toggle('bg-slate-800', isActive);
+                button.classList.toggle('text-white', isActive);
+                button.classList.toggle('shadow-sm', isActive);
+                button.classList.toggle('text-slate-500', !isActive);
+                button.classList.toggle('hover:bg-slate-100', !isActive);
+            });
+
+            const titleMap = {
+                'dashboard': 'Dashboard Overview',
+                'inventory': 'Inventory Management',
+                'branches': 'Inventory Management',
+                'orders': 'Inventory Management',
+                'reports': 'Reports & Export Center',
+                'settings': 'System Settings & Preferences'
+            };
+
+            const pageTitle = document.getElementById('page-title');
+            if (pageTitle && titleMap[tabId]) pageTitle.textContent = titleMap[tabId];
+            if (tabId === 'dashboard') renderChart();
+        }
+
+        function openModal(modalId) {
+            if (modalId === 'inventory-modal' && !document.getElementById('modal-item-id').value) {
+                document.getElementById('inventory-modal-title').textContent = 'Add New Inventory Item';
+                document.getElementById('inventory-modal-hint').textContent = 'Fill in the product details, then select Save Item.';
+                document.getElementById('modal-item-sku').value = `${appSettings.skuPrefix}${Math.floor(1000 + Math.random() * 9000)}`;
+            }
+            document.getElementById(modalId)?.classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('hidden');
+                const form = modal.querySelector('form');
+                if (form) form.reset();
+            }
+            document.getElementById('modal-item-id').value = '';
+            document.getElementById('modal-item-category-custom').classList.add('hidden');
+        }
+
+        function logActivity(branch, sku, action, status) {
+            activityLogs.unshift({
+                branch: branch || 'Global',
+                sku: sku || 'SYSTEM',
+                action: action,
+                time: 'Just now',
+                status: status || 'Updated'
+            });
+            if (activityLogs.length > 5) activityLogs.pop();
+            saveAllState();
+            updateDashboardMetrics();
+        }
+
+        function populateBranchDropdowns() {
+            const selects = [
+                document.getElementById('inventory-filter-branch'),
+                document.getElementById('modal-item-branch'),
+                document.getElementById('report-branch'),
+                document.getElementById('modal-user-branch'),
+                document.getElementById('modal-order-dest'),
+                document.getElementById('chart-focus')
+            ];
+
+            selects.forEach(select => {
+                if (!select) return;
+                const currentVal = select.value;
+
+                if (select.id === 'inventory-filter-branch' || select.id === 'chart-focus') {
+                    select.innerHTML = '<option value="ALL">All Branches</option>';
+                } else if (select.id === 'report-branch' || select.id === 'modal-user-branch') {
+                    select.innerHTML = '<option value="All Branches">All Branches</option>';
+                } else {
+                    select.innerHTML = '';
+                }
+
+                branchesData.forEach(b => {
+                    const opt = document.createElement('option');
+                    opt.value = b.id;
+                    opt.textContent = branchDisplayName(b);
+                    select.appendChild(opt);
+                });
+
+                if (currentVal && Array.from(select.options).some(o => o.value === currentVal)) {
+                    select.value = currentVal;
+                }
+            });
+        }
+
+        function updateDashboardMetrics() {
+            const lowStockItems = inventoryData.filter(i => i.qty <= appSettings.lowStockThreshold);
+            document.getElementById('stat-low-stock').textContent = lowStockItems.length;
+            const sidebarLowStock = document.getElementById('sidebar-low-stock-count');
+            if (sidebarLowStock) sidebarLowStock.textContent = lowStockItems.length;
+
+            const lowBody = document.getElementById('low-stock-body');
+            if (lowBody) {
+                const canOrder = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'].canCreateOrder;
+                const sorted = [...lowStockItems].sort((a, b) => a.qty - b.qty);
+                lowBody.innerHTML = sorted.length === 0
+                    ? `<tr><td colspan="5" class="py-6 text-center text-slate-500">All items are above the low-stock threshold.</td></tr>`
+                    : sorted.map(i => `<tr>
+                        <td class="py-3.5 px-5 font-semibold">${i.name}</td>
+                        <td class="py-3.5 px-5">${i.branch}</td>
+                        <td class="py-3.5 px-5 text-right font-extrabold text-rose-600 text-lg">${i.qty}</td>
+                        <td class="py-3.5 px-5 text-center"><span class="inline-flex items-center gap-1.5 px-3 py-1 bg-rose-100 text-rose-700 border border-rose-300 text-sm font-bold rounded-full"><i class="fa-solid fa-triangle-exclamation"></i>Low Stock</span></td>
+                        <td class="py-3.5 px-5 text-center">${canOrder ? `<button onclick="reorderItem(${i.id})" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-sm font-semibold"><i class="fa-solid fa-rotate-right mr-1.5"></i>Reorder</button>` : `<span class="text-sm text-slate-500">Ask a manager</span>`}</td>
+                    </tr>`).join('');
+            }
+
+            const activeOrders = ordersData.filter(o => o.status === 'In Transit' || o.status === 'Pending');
+            document.getElementById('stat-active-orders').textContent = activeOrders.length;
+            const sidebarDispatches = document.getElementById('sidebar-active-dispatch-count');
+            if (sidebarDispatches) sidebarDispatches.textContent = activeOrders.length;
+            document.getElementById('active-orders-count-badge').textContent = `Active Queue: ${activeOrders.length} Transfers`;
+
+            const totalValuation = inventoryData.reduce((sum, item) => sum + (item.qty * item.price), 0);
+            document.getElementById('stat-total-value').textContent = `${appSettings.currency}${totalValuation.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+
+            document.getElementById('stat-branches-count').textContent = branchesData.length;
+            const sidebarBranches = document.getElementById('sidebar-branch-count');
+            if (sidebarBranches) sidebarBranches.textContent = branchesData.length;
+            document.getElementById('connected-count-badge').textContent = `${branchesData.length} Hubs Connected`;
+            document.getElementById('stat-branches-list').textContent = branchesData.length > 0 ? branchesData.map(b => branchDisplayName(b)).join(', ') : 'No active locations';
+
+            const activityBody = document.getElementById('dashboard-activity-body');
+            if (activityBody) {
+                const displayLogs = activityLogs.slice(0, 5);
+
+                activityBody.innerHTML = displayLogs.length === 0 
+                    ? `<tr><td colspan="5" class="py-6 text-center text-slate-400">No activity logs recorded yet.</td></tr>`
+                    : displayLogs.map(a => `
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="py-3.5 px-5 font-medium">${a.branch}</td>
+                            <td class="py-3.5 px-5 font-mono text-slate-500">${a.sku}</td>
+                            <td class="py-3.5 px-5">${a.action}</td>
+                            <td class="py-3.5 px-5 text-slate-400">${a.time}</td>
+                            <td class="py-3.5 px-5">
+                                <span class="px-2 py-1 accent-light-bg accent-text text-[11px] font-semibold rounded-md">${a.status}</span>
+                            </td>
+                        </tr>
+                    `).join('');
+            }
+
+            renderChart();
+        }
+
+        const debouncedInventorySearch = debounce(() => renderInventoryTable(true), 200);
+
+        function renderInventoryTable(fromUI = false) {
+            const tbody = document.getElementById('inventory-table-body');
+            const searchVal = document.getElementById('inventory-search')?.value.toLowerCase() || '';
+            const branchVal = document.getElementById('inventory-filter-branch')?.value || 'ALL';
+
+            if (!tbody) return;
+
+            const perm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+
+            const filtered = inventoryData.filter(item => {
+                const matchesSearch = item.name.toLowerCase().includes(searchVal) || item.sku.toLowerCase().includes(searchVal) || item.category.toLowerCase().includes(searchVal);
+                const matchesBranch = branchVal === 'ALL' || item.branch === branchVal;
+                return matchesSearch && matchesBranch;
+            });
+
+            const th = appSettings.lowStockThreshold;
+            filtered.sort((a, b) => { const la = a.qty <= th, lb = b.qty <= th; if (la && lb) return a.qty - b.qty; return la ? -1 : lb ? 1 : 0; });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">No inventory records found. Click "+ Add New Item" to create one.</td></tr>`;
+            } else {
+                tbody.innerHTML = filtered.map(item => {
+                    const isLow = item.qty <= appSettings.lowStockThreshold;
+                    const statusBadge = isLow
+                        ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 bg-rose-100 text-rose-700 border border-rose-300 text-sm font-bold rounded-full"><i class="fa-solid fa-triangle-exclamation"></i>Low Stock</span>`
+                        : `<span class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 text-emerald-700 border border-emerald-300 text-sm font-bold rounded-full"><i class="fa-solid fa-circle-check"></i>In Stock</span>`;
+
+                    const deleteBtnHtml = perm.canDeleteItem 
+                        ? `<button onclick="deleteItem(${item.id})" aria-label="Delete item" title="Delete item" class="px-2.5 py-1.5 border border-rose-200 text-rose-600 rounded-lg text-sm hover:bg-rose-50"><i class="fa-solid fa-trash"></i></button>`
+                        : `<span class="text-slate-300 cursor-not-allowed"><i class="fa-solid fa-lock"></i></span>`;
+
+                    return `
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="py-4 px-6 font-semibold">${item.name}</td>
+                            <td class="py-4 px-6 font-mono text-slate-500">${item.sku}</td>
+                            <td class="py-4 px-6">${item.category}</td>
+                            <td class="py-4 px-6">${branchDisplayName(item.branch)}</td>
+                            <td class="py-4 px-6 text-right font-bold ${isLow ? 'text-rose-600' : ''}">${item.qty}</td>
+                            <td class="py-4 px-6 text-right">${appSettings.currency}${item.price.toFixed(2)}</td>
+                            <td class="py-4 px-6 text-center">${statusBadge}</td>
+                            <td class="py-4 px-6 text-center whitespace-nowrap">
+                                <button onclick="editItem(${item.id})" title="Edit name, SKU, category, quantity, price or branch" class="inline-flex items-center gap-1.5 px-3 py-1.5 mr-2 border border-slate-300 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-pen-to-square"></i>Edit</button>
+                                ${deleteBtnHtml}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            if (!fromUI) { saveAllState(); updateDashboardMetrics(); }
+        }
+
+        function handleCategorySelection(val) {
+            const customInput = document.getElementById('modal-item-category-custom');
+            if (val === 'CUSTOM') {
+                customInput.classList.remove('hidden');
+                customInput.required = true;
+            } else {
+                customInput.classList.add('hidden');
+                customInput.required = false;
+            }
+        }
+
+        function recordInventoryHistory(item, action, change) {
+            inventoryHistory.unshift({
+                id: `${Date.now()}-${Math.random().toString(36).slice(2,7)}`,
+                timestamp: getApplicationDate().toISOString(),
+                name: item.name || 'Unknown item',
+                sku: item.sku || '-',
+                branch: branchDisplayName(item.branch),
+                action,
+                change: Number(change) || 0,
+                user: currentUser?.name || currentUser?.email || 'System'
+            });
+            saveAllState();
+            renderInventoryHistory();
+        }
+
+        function renderInventoryHistory() {
+            const body = document.getElementById('inventory-history-body');
+            if (!body) return;
+            const range = document.getElementById('inventory-history-range')?.value || 'all';
+            const now = Date.now();
+            const rows = inventoryHistory.filter(entry => {
+                const date = new Date(entry.timestamp).getTime();
+                if (range === 'today') return new Date(entry.timestamp).toDateString() === getApplicationDate().toDateString();
+                if (range === 'all') return true;
+                return now - date <= Number(range) * 86400000;
+            });
+            body.innerHTML = rows.length ? rows.map(entry => {
+                const date = new Date(entry.timestamp);
+                const change = entry.change > 0 ? `+${entry.change}` : entry.change < 0 ? `${entry.change}` : '—';
+                return `<tr class="hover:bg-slate-50/70">
+                    <td class="py-3 px-5 whitespace-nowrap text-slate-500">${date.toLocaleString()}</td>
+                    <td class="py-3 px-5"><div class="font-semibold text-slate-800">${entry.name}</div><div class="text-xs text-slate-400 font-mono">${entry.sku}</div></td>
+                    <td class="py-3 px-5">${entry.branch}</td>
+                    <td class="py-3 px-5">${entry.action}</td>
+                    <td class="py-3 px-5 text-right font-bold ${entry.change > 0 ? 'text-emerald-600' : entry.change < 0 ? 'text-rose-600' : 'text-slate-400'}">${change}</td>
+                    <td class="py-3 px-5 text-slate-500">${entry.user}</td>
+                </tr>`;
+            }).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">No inventory history found for this period.</td></tr>`;
+        }
+
+        function handleSaveItem(event) {
+            event.preventDefault();
+            const idInput = document.getElementById('modal-item-id').value;
+            const name = document.getElementById('modal-item-name').value;
+            const sku = document.getElementById('modal-item-sku').value;
+            
+            const categorySelect = document.getElementById('modal-item-category-select').value;
+            const categoryCustom = document.getElementById('modal-item-category-custom').value;
+            const category = categorySelect === 'CUSTOM' ? categoryCustom : categorySelect;
+
+            const qty = parseInt(document.getElementById('modal-item-qty').value);
+            const price = parseFloat(document.getElementById('modal-item-price').value);
+            const branch = document.getElementById('modal-item-branch').value || "Default Hub";
+
+            const targetBranch = getBranchById(branch);
+            if (targetBranch) {
+                const currentUsed = inventoryData
+                    .filter(i => i.branch === branch && i.id !== parseInt(idInput))
+                    .reduce((sum, i) => sum + i.qty, 0);
+                
+                if (currentUsed + qty > targetBranch.capacity) {
+                    alert(`Cannot add stock quantity! Exceeds branch storage capacity limit (${currentUsed + qty} / ${targetBranch.capacity}).`);
+                    return;
+                }
+            }
+
+            if (idInput) {
+                const item = inventoryData.find(i => i.id === parseInt(idInput));
+                if (item) {
+                    const previousQty = Number(item.qty) || 0;
+                    item.name = name;
+                    item.sku = sku;
+                    item.category = category;
+                    item.qty = qty;
+                    item.price = price;
+                    item.branch = branch;
+                    logActivity(branch, sku, "Item Updated", "Completed");
+                    recordInventoryHistory(item, previousQty === qty ? 'Item details updated' : 'Stock quantity adjusted', qty - previousQty);
+                    showToast("Item updated successfully");
+                }
+            } else {
+                const newItem = { id: Date.now(), name, sku, category, qty, price, branch };
+                inventoryData.unshift(newItem);
+                logActivity(branch, sku, "New Item Added", "Completed");
+                recordInventoryHistory(newItem, 'Stock added / new item', qty);
+                showToast("Item added successfully");
+
+                if (qty <= appSettings.lowStockThreshold) {
+                    addNotification('Low Stock Alert', `${name} added with critical low stock (${qty} units)`, 'alert');
+                }
+            }
+
+            renderInventoryTable();
+            renderBranchesGrid();
+            closeModal('inventory-modal');
+        }
+
+        function editItem(id) {
+            const item = inventoryData.find(i => i.id === id);
+            if (!item) return;
+
+            document.getElementById('modal-item-id').value = item.id;
+            document.getElementById('modal-item-name').value = item.name;
+            document.getElementById('modal-item-sku').value = item.sku;
+            
+            const categorySelect = document.getElementById('modal-item-category-select');
+            const customInput = document.getElementById('modal-item-category-custom');
+
+            if (Array.from(categorySelect.options).some(o => o.value === item.category)) {
+                categorySelect.value = item.category;
+                customInput.classList.add('hidden');
+            } else {
+                categorySelect.value = 'CUSTOM';
+                customInput.value = item.category;
+                customInput.classList.remove('hidden');
+            }
+
+            document.getElementById('modal-item-qty').value = item.qty;
+            document.getElementById('modal-item-price').value = item.price;
+            document.getElementById('modal-item-branch').value = item.branch;
+
+            document.getElementById('inventory-modal-title').textContent = 'Edit Inventory Item';
+            document.getElementById('inventory-modal-hint').textContent = 'You can change the product name, SKU, category, stock quantity, price and branch.';
+            openModal('inventory-modal');
+        }
+
+        function deleteItem(id) {
+            const perm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+            if (!perm.canDeleteItem) {
+                alert('Permission Denied: Your role is not authorized to delete inventory items.');
+                return;
+            }
+
+            const item = inventoryData.find(i => i.id === id);
+            if (item) {
+                inventoryData = inventoryData.filter(i => i.id !== id);
+                recordInventoryHistory(item, 'Item removed', -(Number(item.qty) || 0));
+                logActivity(item.branch, item.sku, "Item Deleted", "Removed");
+                showToast("Item deleted successfully");
+                renderInventoryTable();
+                renderBranchesGrid();
+            }
+        }
+
+        function renderBranchesGrid() {
+            const grid = document.getElementById('branches-grid');
+            if (!grid) return;
+
+            const perm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+
+            branchesData.forEach(b => {
+                const totalBranchUnits = inventoryData
+                    .filter(i => i.branch === b.id)
+                    .reduce((sum, item) => sum + item.qty, 0);
+                b.used = totalBranchUnits;
+            });
+
+            if (branchesData.length === 0) {
+                grid.innerHTML = `<div class="col-span-2 py-10 text-center text-slate-400 bg-white rounded-2xl border border-slate-200/80">No branch hubs configured. Click "+ Add New Branch" to create one.</div>`;
+            } else {
+                grid.innerHTML = branchesData.map((b, idx) => {
+                    const percent = b.capacity > 0 ? Math.min(100, Math.round((b.used / b.capacity) * 100)) : 0;
+                    const deleteBtnHtml = perm.canDeleteBranch 
+                        ? `<button onclick="deleteBranch(${idx})" class="text-slate-300 accent-text text-xs"><i class="fa-solid fa-trash"></i></button>`
+                        : '';
+
+                    return `
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-xl">${b.name}</h3>
+                                    <p class="text-sm text-slate-600 mt-1"><i class="fa-solid fa-location-dot w-4"></i> Location: <span class="font-semibold">${b.location || 'Not set'}</span></p><p class="text-sm text-slate-600"><i class="fa-solid fa-user-tie w-4"></i> Manager: <span class="font-semibold">${b.lead}</span></p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2.5 py-1 bg-emerald-50 text-emerald-600 border border-emerald-200 text-sm rounded-full font-semibold">${b.status}</span>
+                                    ${deleteBtnHtml}
+                                </div>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap justify-between gap-x-3 text-sm font-semibold">
+                                    <span class="text-slate-600">Storage Capacity: max ${b.capacity.toLocaleString()} units</span>
+                                    <span class="text-slate-800">Current stock: ${b.used.toLocaleString()} units (${percent}% full)</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-3">
+                                    <div class="accent-gradient h-3 rounded-full" style="width: ${percent}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            populateBranchDropdowns();
+            saveAllState();
+            updateDashboardMetrics();
+        }
+
+        function handleAddBranch(e) {
+            e.preventDefault();
+            const perm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+            if (!perm.canCreateBranch) {
+                alert('Permission Denied: Your role is not authorized to create new branches.');
+                return;
+            }
+
+            const name = document.getElementById('modal-branch-name').value;
+            const lead = document.getElementById('modal-branch-manager').value;
+            const capacity = parseInt(document.getElementById('modal-branch-capacity').value);
+            const location = document.getElementById('modal-branch-location').value;
+
+            branchesData.push({ id: `BR-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, name, lead, location, used: 0, capacity, status: "Active" });
+            logActivity(name, "HUB", "Branch Configured", "Active");
+            addNotification('Branch Created', `New branch hub '${name}' configured`, 'info');
+            showToast('Branch created successfully');
+
+            renderBranchesGrid();
+            closeModal('branch-modal');
+        }
+
+        function deleteBranch(index) {
+            const perm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+            if (!perm.canDeleteBranch) {
+                alert('Permission Denied: Your role is not authorized to delete branches.');
+                return;
+            }
+
+            const branch = branchesData[index];
+            if (branch) {
+                logActivity(branch.name, "HUB", "Branch Removed", "Offline");
+                showToast("Branch deleted successfully");
+                branchesData.splice(index, 1);
+                renderBranchesGrid();
+            }
+        }
+
+        function renderOrdersTable() {
+            const tbody = document.getElementById('orders-table-body');
+            if (!tbody) return;
+
+            const perm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+            const userRole = currentUser?.role || 'Inventory Staff';
+            const isAdminOrDataAdmin = userRole === 'Global Admin';
+            const isBranchOrStaff = userRole === 'Branch Manager' || userRole === 'Inventory Staff';
+
+            if (ordersData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">No active dispatch orders. Click "Create Transfer" to initiate one.</td></tr>`;
+            } else {
+                tbody.innerHTML = ordersData.map(o => {
+                    const deleteBtnHtml = perm.canDeleteOrder 
+                        ? `<button onclick="deleteOrder('${o.id}')" class="text-slate-400 accent-text"><i class="fa-solid fa-trash"></i></button>`
+                        : `<span class="text-slate-300 cursor-not-allowed"><i class="fa-solid fa-lock"></i></span>`;
+
+                    let actionBtnHtml = '';
+
+                    if (o.status === 'Pending') {
+                        if (isAdminOrDataAdmin) {
+                            actionBtnHtml = `<button onclick="dispatchOrder('${o.id}')" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 mx-auto"><i class="fa-solid fa-truck"></i><span>Mark In Transit</span></button>`;
+                        } else {
+                            actionBtnHtml = `<span class="text-slate-400 text-xs italic">Awaiting Admin Dispatch</span>`;
+                        }
+                    } else if (o.status === 'In Transit') {
+                        if (isBranchOrStaff) {
+                            actionBtnHtml = `<button onclick="confirmDelivery('${o.id}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 mx-auto"><i class="fa-solid fa-check"></i><span>Confirm Delivery & Receive</span></button>`;
+                        } else {
+                            actionBtnHtml = `<span class="text-purple-600 text-xs font-medium">In Transit (Awaiting Branch Receiving)</span>`;
+                        }
+                    } else {
+                        actionBtnHtml = `<span class="text-emerald-600 font-semibold text-xs"><i class="fa-solid fa-circle-check mr-1"></i>Delivered</span>`;
+                    }
+
+                    return `
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="py-3.5 px-6 font-mono font-bold text-slate-700">${o.id}</td>
+                            <td class="py-3.5 px-6">${branchDisplayName(o.dest)}</td>
+                            <td class="py-3.5 px-6">${o.items}</td>
+                            <td class="py-3.5 px-6 text-right">${o.count}</td>
+                            <td class="py-3.5 px-6 text-right font-semibold">${appSettings.currency}${o.val.toFixed(2)}</td>
+                            <td class="py-3.5 px-6 text-center">
+                                <span class="px-2.5 py-1 ${o.status === 'Delivered' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'accent-light-bg accent-text border accent-border'} border text-[11px] font-semibold rounded-md">${o.status}</span>
+                            </td>
+                            <td class="py-3.5 px-6 text-center space-x-2">
+                                <div class="flex items-center justify-center gap-2">
+                                    ${actionBtnHtml}
+                                    ${deleteBtnHtml}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            saveAllState();
+            updateDashboardMetrics();
+        }
+
+        function calculateOrderTotal() {
+            const count = parseFloat(document.getElementById('modal-order-count').value) || 0;
+            const unitPrice = parseFloat(document.getElementById('modal-order-unit-price').value) || 0;
+            const total = count * unitPrice;
+
+            document.getElementById('modal-order-calculated-val').textContent = `${appSettings.currency}${total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+        }
+
+        function handleAddOrder(e) {
+            e.preventDefault();
+            const perm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+            if (!perm.canCreateOrder) {
+                alert('Permission Denied: Your role is not authorized to create transfer dispatches.');
+                return;
+            }
+
+            const dest = document.getElementById('modal-order-dest').value || "Global HQ";
+            const items = document.getElementById('modal-order-items').value;
+            const count = parseInt(document.getElementById('modal-order-count').value);
+            const unitPrice = parseFloat(document.getElementById('modal-order-unit-price').value);
+            const val = count * unitPrice;
+
+            const newOrder = {
+                id: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
+                dest,
+                items,
+                count,
+                unitPrice,
+                val,
+                status: "Pending"
+            };
+
+            ordersData.unshift(newOrder);
+            logActivity(dest, newOrder.id, "Dispatch Created", "Pending");
+            addNotification('Transfer Dispatched', `Order ${newOrder.id} dispatched to ${branchDisplayName(dest)}`, 'info');
+            showToast(`Transfer order ${newOrder.id} created successfully`);
+
+            renderOrdersTable();
+            closeModal('order-modal');
+        }
+
+        function dispatchOrder(orderId) {
+            const userRole = currentUser?.role || 'Inventory Staff';
+            if (userRole !== 'Global Admin') {
+                alert('Permission Denied: Only a Global Admin can mark orders In Transit.');
+                return;
+            }
+
+            const order = ordersData.find(o => o.id === orderId);
+            if (!order) return;
+
+            order.status = 'In Transit';
+            logActivity(order.dest, order.id, "Status: In Transit", "Updated");
+            addNotification('Shipment In Transit', `Order ${order.id} marked In Transit. Notified ${branchDisplayName(order.dest)} branch team.`, 'info');
+
+            renderOrdersTable();
+        }
+
+        function confirmDelivery(orderId) {
+            const userRole = currentUser?.role || 'Inventory Staff';
+            if (userRole !== 'Branch Manager' && userRole !== 'Inventory Staff' && userRole !== 'Global Admin') {
+                alert('Permission Denied: Only Branch Managers and Inventory Staff can confirm final delivery receipt.');
+                return;
+            }
+
+            const order = ordersData.find(o => o.id === orderId);
+            if (!order) return;
+
+            // If user is branch manager or inventory staff, ensure they match destination branch unless Global Admin
+            if (userRole !== 'Global Admin' && currentUser.branch !== 'All Branches' && currentUser.branch !== order.dest) {
+                alert(`Access Restricted: You are assigned to ${branchDisplayName(currentUser.branch)}, but this delivery belongs to ${branchDisplayName(order.dest)}.`);
+                return;
+            }
+
+            order.status = 'Delivered';
+
+            const cleanName = order.items.split('x')[0].trim();
+            const existingItem = inventoryData.find(i => i.branch === order.dest && (i.name.toLowerCase() === cleanName.toLowerCase() || i.sku === order.id));
+
+            if (existingItem) {
+                existingItem.qty += order.count;
+            } else {
+                inventoryData.unshift({
+                    id: Date.now(),
+                    name: cleanName,
+                    sku: `${appSettings.skuPrefix}${Math.floor(1000 + Math.random() * 9000)}`,
+                    category: "Transfers",
+                    qty: order.count,
+                    price: order.unitPrice || (order.val / order.count) || 10,
+                    branch: order.dest
+                });
+            }
+
+            logActivity(order.dest, order.id, "Status: Delivered", "Completed");
+            addNotification('Delivery Confirmed', `${order.count} units successfully received and added to ${branchDisplayName(order.dest)} stock.`, 'success');
+
+            renderInventoryTable();
+            renderBranchesGrid();
+            renderOrdersTable();
+        }
+
+        function deleteOrder(orderId) {
+            const perm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+            if (!perm.canDeleteOrder) {
+                alert('Permission Denied: Your role is not authorized to delete orders.');
+                return;
+            }
+
+            ordersData = ordersData.filter(o => o.id !== orderId);
+            renderOrdersTable();
+        }
+
+        function renderUsersTable() {
+            const tbody = document.getElementById('users-table-body');
+            if (!tbody) return;
+
+            const perm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+
+            if (usersData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">No users registered in system. Click "+ Add New User" to assign staff.</td></tr>`;
+            } else {
+                tbody.innerHTML = usersData.map(u => {
+                    const isSelf = currentUser && u.email.toLowerCase() === currentUser.email.toLowerCase();
+                    const isGlobalAdmin = u.role === 'Global Admin';
+
+                    let deleteBtnHtml;
+
+                    if (isSelf && isGlobalAdmin) {
+                        deleteBtnHtml = `<span class="text-slate-300 cursor-not-allowed" title="You cannot delete your own active Global Admin account"><i class="fa-solid fa-user-lock text-slate-400"></i></span>`;
+                    } else if (perm.canDeleteUser) {
+                        deleteBtnHtml = `<button onclick="deleteUser(${u.id})" class="text-slate-400 accent-text"><i class="fa-solid fa-trash"></i></button>`;
+                    } else {
+                        deleteBtnHtml = `<span class="text-slate-300 cursor-not-allowed"><i class="fa-solid fa-lock"></i></span>`;
+                    }
+
+                    return `
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="py-3.5 px-6 font-medium">
+                                <div class="flex items-center gap-2">
+                                    <span>${u.name}</span>
+                                    ${isSelf ? `<span class="px-1.5 py-0.5 bg-blue-100 text-blue-700 text-[9px] font-bold rounded">YOU</span>` : ''}
+                                </div>
+                                <div class="text-[11px] text-slate-400">${u.email}</div>
+                            </td>
+                            <td class="py-3.5 px-6">${u.branch === 'All Branches' ? 'All Branches' : branchDisplayName(u.branch)}</td>
+                            <td class="py-3.5 px-6 font-semibold">${u.role}</td>
+                            <td class="py-3.5 px-6 text-center">
+                                <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 text-[10px] font-semibold rounded-full">${u.status}</span>
+                            </td>
+                            <td class="py-3.5 px-6 text-center">
+                                ${deleteBtnHtml}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            saveAllState();
+        }
+
+        function handleAddUser(e) {
+            e.preventDefault();
+            const perm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+            if (!perm.canCreateUser) {
+                alert('Permission Denied: Your role is not authorized to add system users.');
+                return;
+            }
+
+            const newUser = {
+                id: Date.now(),
+                name: document.getElementById('modal-user-name').value,
+                email: document.getElementById('modal-user-email').value,
+                role: document.getElementById('modal-user-role').value,
+                branch: document.getElementById('modal-user-branch').value,
+                status: "Active"
+            };
+
+            usersData.push(newUser);
+            logActivity(newUser.branch, "USER", `User ${newUser.name} Added`, "Active");
+            addNotification('User Created', `User ${newUser.name} added as ${newUser.role}`, 'info');
+            showToast('User created successfully');
+
+            renderUsersTable();
+            closeModal('user-modal');
+        }
+
+        function deleteUser(id) {
+            const perm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+            if (!perm.canDeleteUser) {
+                alert('Permission Denied: Your role is not authorized to remove system users.');
+                return;
+            }
+
+            const userToDelete = usersData.find(u => u.id === id);
+
+            if (userToDelete && currentUser && userToDelete.email.toLowerCase() === currentUser.email.toLowerCase() && userToDelete.role === 'Global Admin') {
+                alert('Action Denied: Global Admin cannot erase their own active account.');
+                return;
+            }
+
+            usersData = usersData.filter(u => u.id !== id);
+            renderUsersTable();
+        }
+
+        function updateReportBtnLabel() {
+            const selectedFormat = document.querySelector('input[name="report-format"]:checked')?.value || 'csv';
+            const labelSpan = document.getElementById('report-btn-text');
+            if (labelSpan) {
+                labelSpan.textContent = selectedFormat === 'pdf' ? 'Export & Download PDF Report' : 'Export & Download CSV Report';
+            }
+        }
+
+        function handleDownloadReport(event) {
+            event.preventDefault();
+            const selectedFormat = document.querySelector('input[name="report-format"]:checked')?.value || 'csv';
+            const branch = document.getElementById('report-branch').value;
+
+            if (selectedFormat === 'pdf') {
+                generatePdfReport(branch);
+            } else {
+                generateCsvReport(branch);
+            }
+        }
+
+        function generateCsvReport(branch) {
+            let csvContent = "data:text/csv;charset=utf-8,";
+
+            if (document.getElementById('rep-inc-inventory').checked) {
+                csvContent += "--- INVENTORY REPORT ---\nSKU,Name,Category,Branch,Quantity,Price\n";
+                inventoryData.filter(i => branch === 'All Branches' || i.branch === branch).forEach(i => {
+                    csvContent += `${i.sku},"${i.name}",${i.category},"${branchDisplayName(i.branch)}",${i.qty},${i.price}\n`;
+                });
+                csvContent += "\n";
+            }
+
+            if (document.getElementById('rep-inc-orders').checked) {
+                csvContent += "--- ORDERS REPORT ---\nOrderID,Destination,Items,Count,Value,Status\n";
+                ordersData.filter(o => branch === 'All Branches' || o.dest === branch).forEach(o => {
+                    csvContent += `${o.id},${branchDisplayName(o.dest)},"${o.items}",${o.count},${o.val},${o.status}\n`;
+                });
+                csvContent += "\n";
+            }
+
+            if (document.getElementById('rep-inc-branches').checked) {
+                csvContent += "--- BRANCHES REPORT ---\nBranch,Lead,Used,Capacity,Status\n";
+                branchesData.filter(b => branch === 'All Branches' || b.id === branch).forEach(b => {
+                    csvContent += `"${b.name} - ${b.location}","${b.lead}",${b.used},${b.capacity},${b.status}\n`;
+                });
+                csvContent += "\n";
+            }
+
+            if (document.getElementById('rep-inc-users').checked) {
+                csvContent += "--- USERS REPORT ---\nName,Email,Branch,Role,Status\n";
+                usersData.filter(u => branch === 'All Branches' || u.branch === branch || u.branch === 'All Branches').forEach(u => {
+                    csvContent += `"${u.name}",${u.email},"${u.branch === 'All Branches' ? 'All Branches' : branchDisplayName(u.branch)}",${u.role},${u.status}\n`;
+                });
+            }
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `StockGrind_Report_${branch.replace(/\s+/g, '_')}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        async function generatePdfReport(branch) {
+            try {
+                await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+                await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js');
+            } catch (err) { showToast('Could not load the PDF tool. Check your internet connection.', 'error'); return; }
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(18);
+            doc.text("Stock Grind System Report", 14, 20);
+
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            doc.text(`Branch: ${branch} | Generated: ${getApplicationDate().toLocaleDateString()}`, 14, 27);
+
+            let currentY = 35;
+
+            if (document.getElementById('rep-inc-inventory').checked) {
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(12);
+                doc.text("Inventory Stock Levels", 14, currentY);
+
+                const rows = inventoryData
+                    .filter(i => branch === 'All Branches' || i.branch === branch)
+                    .map(i => [i.sku, i.name, i.category, branchDisplayName(i.branch), i.qty, `${appSettings.currency}${i.price.toFixed(2)}`]);
+
+                doc.autoTable({
+                    startY: currentY + 4,
+                    head: [['SKU', 'Name', 'Category', 'Branch', 'Qty', 'Price']],
+                    body: rows.length ? rows : [['-', 'No items recorded', '-', '-', '-', '-']],
+                    theme: 'striped',
+                    headStyles: { fillColor: [236, 72, 153] }
+                });
+
+                currentY = doc.lastAutoTable.finalY + 12;
+            }
+
+            if (document.getElementById('rep-inc-orders').checked) {
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(12);
+                doc.text("Dispatch Logs & Orders", 14, currentY);
+
+                const rows = ordersData
+                    .filter(o => branch === 'All Branches' || o.dest === branch)
+                    .map(o => [o.id, branchDisplayName(o.dest), o.items, o.count, `${appSettings.currency}${o.val.toFixed(2)}`, o.status]);
+
+                doc.autoTable({
+                    startY: currentY + 4,
+                    head: [['Order ID', 'Destination', 'Manifest', 'Count', 'Valuation', 'Status']],
+                    body: rows.length ? rows : [['-', 'No orders recorded', '-', '-', '-', '-']],
+                    theme: 'striped',
+                    headStyles: { fillColor: [99, 102, 241] }
+                });
+
+                currentY = doc.lastAutoTable.finalY + 12;
+            }
+
+            if (document.getElementById('rep-inc-branches').checked) {
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(12);
+                doc.text("Branch Storage Status", 14, currentY);
+
+                const rows = branchesData
+                    .filter(b => branch === 'All Branches' || b.id === branch)
+                    .map(b => [`${b.name} - ${b.location}`, b.lead, b.used, b.capacity, b.status]);
+
+                doc.autoTable({
+                    startY: currentY + 4,
+                    head: [['Branch', 'Lead', 'Used Units', 'Capacity', 'Status']],
+                    body: rows.length ? rows : [['-', 'No branches recorded', '-', '-', '-']],
+                    theme: 'striped',
+                    headStyles: { fillColor: [16, 185, 129] }
+                });
+
+                currentY = doc.lastAutoTable.finalY + 12;
+            }
+
+            if (document.getElementById('rep-inc-users').checked) {
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(12);
+                doc.text("User Access Roster", 14, currentY);
+
+                const rows = usersData
+                    .filter(u => branch === 'All Branches' || u.branch === branch || u.branch === 'All Branches')
+                    .map(u => [u.name, u.email, u.branch, u.role, u.status]);
+
+                doc.autoTable({
+                    startY: currentY + 4,
+                    head: [['User', 'Email', 'Assigned Branch', 'Role', 'Status']],
+                    body: rows.length ? rows : [['-', 'No users recorded', '-', '-', '-']],
+                    theme: 'striped',
+                    headStyles: { fillColor: [245, 158, 11] }
+                });
+            }
+
+            doc.save(`StockGrind_Report_${branch.replace(/\s+/g, '_')}.pdf`);
+        }
+
+        function getApplicationDate() {
+            return new Date(Date.now() + appTimeOffsetMs);
+        }
+
+        function formatPhilippineTime(date, options) {
+            return new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', ...options }).format(date);
+        }
+
+        function renderPhilippineClock() {
+            const now = getApplicationDate();
+            const timeNode = document.getElementById('philippine-time-now');
+            const dateNode = document.getElementById('philippine-date-now');
+            if (timeNode) timeNode.textContent = formatPhilippineTime(now, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+            if (dateNode) dateNode.textContent = formatPhilippineTime(now, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + ' • PHT (UTC+8)';
+        }
+
+        async function requestTimeFrom(url, parseTime) {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 5000);
+            try {
+                const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
+                if (!response.ok) throw new Error('Time service unavailable');
+                const data = await response.json();
+                const timestamp = parseTime(data);
+                if (!Number.isFinite(timestamp)) throw new Error('Invalid time response');
+                return timestamp;
+            } finally {
+                clearTimeout(timeoutId);
+            }
+        }
+
+        async function syncApplicationTime() {
+            const button = document.getElementById('btn-sync-time');
+            const status = document.getElementById('time-sync-status');
+            const original = button ? button.innerHTML : '';
+            if (button) {
+                button.disabled = true;
+                button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Syncing...</span>';
+            }
+            if (status) status.textContent = 'Checking internet time and synchronizing to Philippine Time...';
+            try {
+                let serverTimestamp;
+                const providers = [
+                    () => requestTimeFrom('https://worldtimeapi.org/api/timezone/Asia/Manila', data => Number(data.unixtime) * 1000),
+                    () => requestTimeFrom('https://timeapi.io/api/Time/current/zone?timeZone=Asia/Manila', data => data.dateTime ? new Date(data.dateTime).getTime() : NaN)
+                ];
+                let lastError;
+                for (const provider of providers) {
+                    try { serverTimestamp = await provider(); break; }
+                    catch (error) { lastError = error; }
+                }
+                if (!Number.isFinite(serverTimestamp)) throw lastError || new Error('No time source available');
+                appTimeOffsetMs = serverTimestamp - Date.now();
+                localStorage.setItem('sg_time_offset_ms', String(appTimeOffsetMs));
+                renderPhilippineClock();
+                if (status) status.textContent = `Successfully synced with an internet time source • ${formatPhilippineTime(getApplicationDate(), { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })} PHT`;
+                showToast('StockGrind time synchronized to Philippine Time');
+            } catch (error) {
+                // Preserve the last successful offset if a time service is temporarily unavailable.
+                renderPhilippineClock();
+                if (status) status.textContent = appTimeOffsetMs
+                    ? 'Internet time unavailable. Keeping the last successful synchronization.'
+                    : 'Internet time unavailable. Showing this device’s clock in Philippine Time (PHT).';
+                showToast('Could not reach an internet time source.');
+            } finally {
+                if (button) {
+                    button.disabled = false;
+                    button.innerHTML = original || '<i class="fa-solid fa-rotate"></i><span>Sync Time</span>';
+                }
+            }
+        }
+
+        function renderSettingsUI() {
+            document.getElementById('setting-company-name').value = appSettings.companyName;
+            document.getElementById('setting-tax-id').value = appSettings.taxId;
+            document.getElementById('setting-company-email').value = appSettings.companyEmail;
+            document.getElementById('setting-hq-address').value = appSettings.hqAddress;
+            document.getElementById('setting-sku-prefix').value = appSettings.skuPrefix;
+            document.getElementById('setting-threshold').value = appSettings.lowStockThreshold;
+            document.getElementById('setting-reorder-auto').checked = appSettings.reorderAuto;
+            
+            const showEmailCheckbox = document.getElementById('setting-show-email-panel');
+            if (showEmailCheckbox) {
+                showEmailCheckbox.checked = appSettings.showEmailPanel;
+                toggleEmailPanelDisplay(appSettings.showEmailPanel);
+            }
+
+            selectThemeMode(appSettings.themeMode === 'dark' ? 'dark' : 'light', false);
+            const timeSyncStatus = document.getElementById('time-sync-status');
+            if (timeSyncStatus && !timeSyncStatus.textContent.trim()) timeSyncStatus.textContent = appTimeOffsetMs ? 'Using the last successful internet synchronization.' : 'Showing this device’s clock in Philippine Time (PHT).';
+            renderPhilippineClock();
+            updateSkuPreview();
+            renderEmailTags();
+            updateAutoPoBadge();
+        }
+
+        function toggleThemeMode() {
+            selectThemeMode(appSettings.themeMode === 'dark' ? 'light' : 'dark');
+        }
+
+        function selectThemeMode(mode, triggerSave = true) {
+            // Only Light and Dark themes are supported.
+            mode = mode === 'dark' ? 'dark' : 'light';
+            appSettings.themeMode = mode;
+
+            document.body.classList.toggle('dark-theme', mode === 'dark');
+
+            if (triggerSave) saveAllState();
+        }
+
+
+        function updateSkuPreview() {
+            const prefix = document.getElementById('setting-sku-prefix').value;
+            document.getElementById('sku-example-preview').textContent = `${prefix}1001`;
+        }
+
+        function toggleEmailPanelDisplay(show) {
+            const panel = document.getElementById('email-panel-wrapper');
+            if (panel) {
+                panel.classList.toggle('hidden', !show);
+            }
+        }
+
+        function renderEmailTags() {
+            const container = document.getElementById('email-tags-container');
+            if (!container) return;
+
+            const perm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+
+            container.innerHTML = appSettings.notificationEmails.map((email, idx) => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border accent-border accent-text rounded-lg text-xs font-medium shadow-sm">
+                    <span>${email}</span>
+                    ${perm.canEditAutomations ? `<button type="button" onclick="removeNotificationEmail(${idx})" class="hover:opacity-75"><i class="fa-solid fa-xmark text-[10px]"></i></button>` : ''}
+                </span>
+            `).join('');
+        }
+
+        function addNotificationEmail() {
+            const perm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+            if (!perm.canEditAutomations) return;
+
+            const input = document.getElementById('new-email-input');
+            const value = input.value.trim();
+            if (value && !appSettings.notificationEmails.includes(value)) {
+                appSettings.notificationEmails.push(value);
+                input.value = '';
+                renderEmailTags();
+                saveAllState();
+            }
+        }
+
+        function removeNotificationEmail(index) {
+            const perm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+            if (!perm.canEditAutomations) return;
+
+            appSettings.notificationEmails.splice(index, 1);
+            renderEmailTags();
+            saveAllState();
+        }
+
+        function updateAutoPoBadge() {
+            const badge = document.getElementById('auto-po-status-badge');
+            if (badge) {
+                const isEnabled = document.getElementById('setting-reorder-auto').checked;
+                appSettings.reorderAuto = isEnabled;
+                badge.textContent = `Auto-PO: ${isEnabled ? 'ON' : 'OFF'}`;
+                badge.className = isEnabled 
+                    ? "px-1.5 py-0.5 bg-emerald-950 text-emerald-400 rounded text-[10px] font-semibold border border-emerald-800/50"
+                    : "px-1.5 py-0.5 bg-slate-800 text-slate-400 rounded text-[10px] font-semibold border border-slate-700";
+            }
+        }
+
+        function handleSaveSettings(e) {
+            e.preventDefault();
+            const perm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+
+            if (perm.canEditCompanyProfile) {
+                appSettings.companyName = document.getElementById('setting-company-name').value;
+                appSettings.taxId = document.getElementById('setting-tax-id').value;
+                appSettings.companyEmail = document.getElementById('setting-company-email').value;
+                appSettings.hqAddress = document.getElementById('setting-hq-address').value;
+            }
+
+            appSettings.currency = '₱';
+
+            if (perm.canEditSkuRules) {
+                appSettings.skuPrefix = document.getElementById('setting-sku-prefix').value;
+                appSettings.lowStockThreshold = parseInt(document.getElementById('setting-threshold').value);
+            }
+
+            if (perm.canEditAutomations) {
+                appSettings.reorderAuto = document.getElementById('setting-reorder-auto').checked;
+                appSettings.showEmailPanel = document.getElementById('setting-show-email-panel').checked;
+            }
+
+            saveAllState();
+            renderInventoryTable();
+            renderOrdersTable();
+            showToast('Settings saved successfully');
+        }
+
+        function clearAllData() {
+            const perm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+            if (!perm.canClearData) {
+                alert('Permission Denied: Only Global Admin can clear system data.');
+                return;
+            }
+
+            if (confirm('Are you sure you want to clear all data? This will reset all inventory, branches, orders, and users.')) {
+                branchesData = [];
+                inventoryData = [];
+                ordersData = [];
+                activityLogs = [];
+                notificationsData = [];
+                saveAllState();
+                renderSettingsUI();
+                populateBranchDropdowns();
+                renderInventoryTable();
+                renderBranchesGrid();
+                renderOrdersTable();
+                renderUsersTable();
+                renderNotifications();
+            }
+        }
+
+        function renderChart() {
+            const ctx = document.getElementById('dashboardChart');
+            if (!ctx || !window.Chart || document.getElementById('view-dashboard').classList.contains('hidden')) return;
+
+            const defaultPalette = ['#ec4899', '#6366f1', '#10b981', '#f97316', '#8b5cf6', '#06b6d4'];
+
+            if (chartInstance) chartInstance.destroy();
+
+            const chartData = branchesData.length > 0 ? branchesData.map((b, idx) => {
+                const baseQty = inventoryData.filter(item => item.branch === b.id).reduce((sum, item) => sum + item.qty, 0);
+                const color = defaultPalette[idx % defaultPalette.length];
+                return {
+                    label: branchDisplayName(b),
+                    data: [Math.round(baseQty * 0.4), Math.round(baseQty * 0.6), Math.round(baseQty * 0.5), Math.round(baseQty * 0.8), Math.round(baseQty * 0.7), Math.round(baseQty * 0.9), baseQty],
+                    borderColor: color,
+                    backgroundColor: color + '1A',
+                    tension: 0.4,
+                    fill: true
+                };
+            }) : [{
+                label: 'System Activity',
+                data: [0, 0, 0, 0, 0, 0, 0],
+                borderColor: appSettings.accentColor || '#ec4899',
+                backgroundColor: (appSettings.accentColor || '#ec4899') + '1A',
+                tension: 0.4,
+                fill: true
+            }];
+
+            const focus = document.getElementById('chart-focus')?.value || 'ALL';
+            const styles = ['circle', 'rect', 'triangle', 'rectRot', 'star', 'crossRot'];
+            chartData.forEach((ds, i) => {
+                ds.pointStyle = styles[i % styles.length];
+                if (focus === 'ALL') { ds.fill = false; ds.borderWidth = 3; ds.pointRadius = 5; }
+                else if (ds.label === focus) { ds.borderWidth = 5; ds.pointRadius = 6; }
+                else { ds.borderColor = ds.borderColor + '40'; ds.fill = false; ds.borderWidth = 1; ds.pointRadius = 0; }
+            });
+
+            chartInstance = new Chart(ctx.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: chartData
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: true, position: 'top', labels: { usePointStyle: true, padding: 18, font: { size: 14, weight: '600' } },
+                        onClick: (e, item) => { const sel = document.getElementById('chart-focus'); if (sel) { sel.value = sel.value === item.text ? 'ALL' : item.text; setTimeout(renderChart, 0); } } } },
+                    scales: {
+                        y: { grid: { color: '#f1f5f9' }, beginAtZero: true, ticks: { font: { size: 13 } } },
+                        x: { grid: { display: false }, ticks: { font: { size: 13 } } }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            usersData = JSON.parse(localStorage.getItem('sg_users')) || [];
+            currentUser = null;
+            if (currentUser && !APP_ALLOWED_ROLES.includes(currentUser.role)) {
+                currentUser = null;
+                localStorage.removeItem(SESSION_KEY);
+            }
+            refreshAuthMode();
+
+            if (currentUser) {
+                launchDashboard();
+            } else {
+                document.getElementById('auth-screen').classList.remove('hidden');
+                document.getElementById('app').classList.add('hidden');
+            }
+
+            const emailInput = document.getElementById('new-email-input');
+            if (emailInput) {
+                emailInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addNotificationEmail();
+                    }
+                });
+            }
+
+            const showEmailCheckbox = document.getElementById('setting-show-email-panel');
+            if (showEmailCheckbox) {
+                showEmailCheckbox.addEventListener('change', (e) => {
+                    appSettings.showEmailPanel = e.target.checked;
+                    toggleEmailPanelDisplay(e.target.checked);
+                    saveAllState();
+                });
+            }
+
+            const reorderAutoCheckbox = document.getElementById('setting-reorder-auto');
+            if (reorderAutoCheckbox) {
+                reorderAutoCheckbox.addEventListener('change', () => {
+                    updateAutoPoBadge();
+                    saveAllState();
+                });
+            }
+        });
+            function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const icon = document.getElementById('sidebar-collapse-icon');
+            const collapsed = sidebar.classList.toggle('sidebar-collapsed');
+            sidebar.classList.toggle('sidebar-expanded', !collapsed);
+            if (icon) icon.className = collapsed ? 'fa-solid fa-angles-right text-xs' : 'fa-solid fa-angles-left text-xs';
+        }
+</script>
+
+<script>
+/* Sidebar snapshot add-on. Existing application functions and handlers are left unchanged. */
+document.addEventListener('DOMContentLoaded', () => {
+    if (typeof renderPhilippineClock === 'function') {
+        renderPhilippineClock();
+        setInterval(renderPhilippineClock, 1000);
+    }
+    const refreshSidebarSnapshot = () => {
+        const unitsNode = document.getElementById('sidebar-total-units');
+        const valueNode = document.getElementById('sidebar-stock-value');
+        if (unitsNode && Array.isArray(inventoryData)) {
+            const totalUnits = inventoryData.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+            unitsNode.textContent = totalUnits.toLocaleString();
+        }
+        if (valueNode && Array.isArray(inventoryData)) {
+            const totalValue = inventoryData.reduce((sum, item) => sum + ((Number(item.qty) || 0) * (Number(item.price) || 0)), 0);
+            const currency = '₱';
+            valueNode.textContent = currency + totalValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+    };
+    refreshSidebarSnapshot();
+    const dashboardValue = document.getElementById('stat-total-value');
+    if (dashboardValue && window.MutationObserver) {
+        new MutationObserver(refreshSidebarSnapshot).observe(dashboardValue, { childList: true, characterData: true, subtree: true });
+    }
+    const thresholdInput = document.getElementById('setting-threshold');
+    if (thresholdInput) thresholdInput.addEventListener('input', refreshSidebarSnapshot);
+    const reorderToggle = document.getElementById('setting-reorder-auto');
+    if (reorderToggle) {
+        const syncSwitchAppearance = () => reorderToggle.setAttribute('aria-label', reorderToggle.checked ? 'Reorder automation is on' : 'Reorder automation is off');
+        syncSwitchAppearance();
+        reorderToggle.addEventListener('change', syncSwitchAppearance);
+    }
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* STOCK GRIND SHARED SUPABASE AUTH + REGISTRATION BRIDGE
+   Configure the same project URL and publishable key in BOTH HTML files.
+   Never put a Supabase secret/service_role key in browser code. */
+const STOCKGRIND_SUPABASE_URL = 'https://ibepwdedygorxtrcjqcx.supabase.co';
+const STOCKGRIND_SUPABASE_PUBLISHABLE_KEY = 'https://ibepwdedygorxtrcjqcx.supabase.co';
+let stockgrindSupabase = null;
+let stockgrindRealtimeChannel = null;
+
+function stockgrindConfigured() {
+  return STOCKGRIND_SUPABASE_URL.startsWith('https://') &&
+    STOCKGRIND_SUPABASE_PUBLISHABLE_KEY.startsWith('sb_publishable_') &&
+    !STOCKGRIND_SUPABASE_URL.includes('PASTE_') &&
+    !STOCKGRIND_SUPABASE_PUBLISHABLE_KEY.includes('PASTE_');
+}
+function stockgrindShowAuthMessage(message, type='info') {
+  if (typeof showToast === 'function') showToast(message, type);
+  else alert(message);
+}
+async function stockgrindGetProfile(userId) {
+  const { data, error } = await stockgrindSupabase.from('profiles')
+    .select('id, full_name, email, role, status, branch_id, branches(name, location)')
+    .eq('id', userId).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+async function stockgrindLoadRemoteData() {
+  if (!stockgrindSupabase?.auth) return;
+  const { data: authData } = await stockgrindSupabase.auth.getUser();
+  const authUser = authData?.user;
+  if (!authUser) return;
+
+  if (currentUser?.role === 'Global Admin') {
+    const { data: profileRows, error: profileError } = await stockgrindSupabase.from('profiles')
+      .select('id,full_name,email,role,status,branch_id,branches(name,location)').order('created_at', { ascending: true });
+    if (!profileError) usersData = (profileRows || []).map(p => ({
+      id:p.id, name:p.full_name, email:p.email, role:p.role,
+      branch:p.branches?.name || 'All Branches', branchId:p.branch_id, status:p.status
+    }));
+    else console.warn('Stock Grind profiles:', profileError.message);
+  }
+
+  const { data: rows, error: notifError } = await stockgrindSupabase.from('notifications')
+    .select('id,title,message,type,read_at,request_id,created_at')
+    .order('created_at', { ascending: false }).limit(50);
+  if (notifError) console.warn('Stock Grind notifications:', notifError.message);
+  if (!notifError) {
+    notificationsData = (rows || []).map(n => ({
+      id: n.id, title: n.title, message: n.message, type: n.type || 'info',
+      read: !!n.read_at, requestId: n.request_id || null,
+      time: n.created_at || new Date().toISOString()
+    }));
+  }
+
+  if (currentUser?.role === 'Global Admin') {
+    const { data: requests, error: requestError } = await stockgrindSupabase.from('registration_requests')
+      .select('id,user_id,full_name,email,requested_role,status,requested_at')
+      .eq('status', 'pending').order('requested_at', { ascending: true });
+    if (requestError) console.warn('Stock Grind registration requests:', requestError.message);
+    if (!requestError) {
+      pendingRoleRequests = (requests || []).map(r => ({
+        id:r.id, userId:r.user_id, name:r.full_name, email:r.email,
+        role:r.requested_role, requestedAt:r.requested_at
+      }));
+    }
+  }
+  if (typeof renderNotifications === 'function') renderNotifications();
+}
+async function stockgrindActivateSession(authUser) {
+  const profile = await stockgrindGetProfile(authUser.id);
+  if (!profile) {
+    await stockgrindSupabase.auth.signOut();
+    stockgrindShowAuthMessage('Your Stock Grind profile has not been created. Please contact the administrator.', 'error');
+    return false;
+  }
+  if (profile.status !== 'active') {
+    await stockgrindSupabase.auth.signOut();
+    const msg = profile.status === 'denied'
+      ? 'Your registration request was denied. Please contact the Global Admin.'
+      : 'Your registration is still awaiting Global Admin approval. You cannot sign in yet.';
+    stockgrindShowAuthMessage(msg, 'info');
+    return false;
+  }
+  if (!APP_ALLOWED_ROLES.includes(profile.role)) {
+    await stockgrindSupabase.auth.signOut();
+    stockgrindShowAuthMessage(`Access denied for role "${profile.role}". ${OTHER_PORTAL_HINT}`, 'error');
+    return false;
+  }
+  currentUser = {
+    id: profile.id, name: profile.full_name || authUser.email,
+    email: profile.email || authUser.email, role: profile.role,
+    branch: profile.branches?.name || 'All Branches', branchId: profile.branch_id || null
+  };
+  // Supabase Auth owns the session. Do not copy credentials or session objects into app localStorage.
+  localStorage.removeItem(SESSION_KEY);
+  await stockgrindLoadRemoteData();
+  if (typeof launchDashboard === 'function') launchDashboard();
+  if (typeof addNotification === 'function') {
+    // Session notices remain local UI notices; registration notifications are shared in Supabase.
+    addNotification('User Session Active', `Logged in as ${currentUser.name} (${currentUser.role})`, 'info');
+  }
+  stockgrindSubscribeRealtime();
+  return true;
+}
+async function stockgrindInit() {
+  // Remove legacy browser-side account/password and fake-session caches. Supabase Auth is authoritative.
+  localStorage.removeItem('sg_users');
+  localStorage.removeItem('sg_pending_role_requests');
+  localStorage.removeItem(SESSION_KEY);
+  usersData = [];
+  pendingRoleRequests = [];
+  if (!stockgrindConfigured()) {
+    stockgrindShowAuthMessage('Supabase is not configured yet. Add your project URL and publishable key in this HTML file, then redeploy.', 'error');
+    return;
+  }
+  if (!window.supabase?.createClient) {
+    stockgrindShowAuthMessage('Could not load the Supabase client library. Check your internet connection.', 'error');
+    return;
+  }
+  stockgrindSupabase = window.supabase.createClient(STOCKGRIND_SUPABASE_URL, STOCKGRIND_SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  const { data, error } = await stockgrindSupabase.auth.getSession();
+  if (error) console.error(error);
+  if (data?.session?.user) await stockgrindActivateSession(data.session.user);
+  else {
+    currentUser = null;
+    document.getElementById('auth-screen')?.classList.remove('hidden');
+    document.getElementById('app')?.classList.add('hidden');
+  }
+}
+function stockgrindEscapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function renderNotifications() {
+  const list = document.getElementById('notifications-list');
+  const badge = document.getElementById('notification-badge');
+  const unreadCount = (notificationsData || []).filter(n => !n.read).length;
+  if (badge) { badge.textContent = unreadCount; badge.classList.toggle('hidden', unreadCount === 0); }
+  if (!list) return;
+  if (!notificationsData?.length) { list.innerHTML = '<div class="p-4 text-center text-slate-400">No notifications</div>'; return; }
+  list.innerHTML = notificationsData.map(n => {
+    const date = n.time && n.time !== 'Just now' ? new Date(n.time).toLocaleString() : 'Just now';
+    const title = stockgrindEscapeHTML(n.title);
+    const message = stockgrindEscapeHTML(n.message);
+    const safeId = stockgrindEscapeHTML(n.id);
+    const requestPending = n.requestId && currentUser?.role === 'Global Admin' && pendingRoleRequests.some(r => String(r.id) === String(n.requestId));
+    const actions = requestPending
+      ? `<div class="flex gap-2 mt-2"><button onclick="decideRoleRequest('${safeId}', 'approved')" class="px-2.5 py-1 rounded-md bg-emerald-600 text-white text-[10px] font-semibold hover:bg-emerald-700">Accept</button><button onclick="decideRoleRequest('${safeId}', 'denied')" class="px-2.5 py-1 rounded-md bg-rose-600 text-white text-[10px] font-semibold hover:bg-rose-700">Deny</button></div>`
+      : (n.read ? '<span class="text-[9px] text-slate-400 font-semibold">READ</span>' : `<button onclick="markNotificationRead('${safeId}')" class="mt-1 text-[10px] accent-text font-semibold hover:underline">Mark as Read</button>`);
+    return `<div class="p-3 ${n.read ? 'opacity-60' : 'hover:bg-slate-50'} transition-all flex items-start gap-2.5"><div class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${n.read ? 'bg-slate-300' : n.type === 'alert' ? 'bg-rose-500' : n.type === 'success' ? 'bg-emerald-500' : 'bg-blue-500'}"></div><div class="flex-1 min-w-0"><div class="font-semibold text-slate-800 text-[11px]">${title}</div><div class="text-slate-500 text-[10px] mt-0.5">${message}</div><div class="text-slate-400 text-[9px] mt-1">${stockgrindEscapeHTML(date)}</div>${actions}</div></div>`;
+  }).join('');
+}
+
+function stockgrindSubscribeRealtime() {
+  if (!stockgrindSupabase || !currentUser) return;
+  if (stockgrindRealtimeChannel) stockgrindSupabase.removeChannel(stockgrindRealtimeChannel);
+  stockgrindRealtimeChannel = stockgrindSupabase.channel('stockgrind-live-' + currentUser.id)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, async () => {
+      await stockgrindLoadRemoteData();
+      if (typeof showToast === 'function') showToast('You have a new Stock Grind notification.', 'info');
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'registration_requests' }, async () => {
+      await stockgrindLoadRemoteData();
+    })
+    .subscribe();
+}
+
+/* Supabase Auth replaces the old localStorage email/password authentication. */
+async function handleLoginSubmit(e) {
+  e.preventDefault();
+  if (!stockgrindSupabase) { stockgrindShowAuthMessage('Supabase is not configured.'); return; }
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const password = document.getElementById('login-password').value;
+  const { data, error } = await stockgrindSupabase.auth.signInWithPassword({ email, password });
+  if (error) { stockgrindShowAuthMessage(error.message || 'Unable to sign in.', 'error'); return; }
+  try { await stockgrindActivateSession(data.user); }
+  catch (err) {
+    await stockgrindSupabase.auth.signOut();
+    stockgrindShowAuthMessage(err.message || 'Could not load your Stock Grind profile.', 'error');
+  }
+}
+
+async function handleSignupSubmit(e) {
+  e.preventDefault();
+  if (APP_MODE === 'admin') {
+    stockgrindShowAuthMessage('Global Admin accounts are provisioned securely from Supabase Dashboard. Ask the project owner to create your admin account.', 'info');
+    return;
+  }
+  if (!stockgrindSupabase) { stockgrindShowAuthMessage('Supabase is not configured.'); return; }
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim().toLowerCase();
+  const role = document.getElementById('signup-role').value;
+  const password = document.getElementById('signup-password').value;
+  const confirmPassword = document.getElementById('signup-confirm-password').value;
+  if (!['Branch Manager','Inventory Staff'].includes(role)) { stockgrindShowAuthMessage('Choose Branch Manager or Inventory Staff.', 'error'); return; }
+  if (password.length < 8) { stockgrindShowAuthMessage('Use a password with at least 8 characters.', 'error'); return; }
+  if (password !== confirmPassword) { stockgrindShowAuthMessage('Passwords do not match.', 'error'); return; }
+  const { data, error } = await stockgrindSupabase.auth.signUp({
+    email, password,
+    options: { data: { full_name: name, requested_role: role }, emailRedirectTo: window.location.origin }
+  });
+  if (error) { stockgrindShowAuthMessage(error.message, 'error'); return; }
+  document.querySelector('#auth-form-signup form')?.reset();
+  switchAuthTab('login');
+  document.getElementById('login-email').value = email;
+  stockgrindShowAuthMessage(data.session
+    ? 'Registration submitted. A Global Admin must approve your account before you can sign in.'
+    : 'Registration received. Check your email if confirmation is enabled. A Global Admin must approve your account before you can sign in.', 'info');
+}
+
+async function decideRoleRequest(requestId, decision) {
+  if (!currentUser || currentUser.role !== 'Global Admin') {
+    stockgrindShowAuthMessage('Only a Global Admin can approve or deny registration requests.', 'error'); return;
+  }
+  if (!['approved','denied'].includes(decision)) return;
+  const { error } = await stockgrindSupabase.rpc('review_registration_request', {
+    p_request_id: requestId, p_decision: decision, p_branch_id: null
+  });
+  if (error) { stockgrindShowAuthMessage(error.message || 'Could not update the registration request.', 'error'); return; }
+  await stockgrindLoadRemoteData();
+  stockgrindShowAuthMessage(decision === 'approved' ? 'Registration approved. The user can now sign in.' : 'Registration request denied.', decision === 'approved' ? 'success' : 'info');
+}
+
+async function markNotificationRead(id) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(id))) {
+    const local = notificationsData.find(n => String(n.id) === String(id));
+    if (local) local.read = true;
+    if (typeof renderNotifications === 'function') renderNotifications();
+    return;
+  }
+  const { error } = await stockgrindSupabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', id);
+  if (error) console.warn(error);
+  await stockgrindLoadRemoteData();
+}
+async function markAllNotificationsRead() {
+  const { data: userData } = await stockgrindSupabase.auth.getUser();
+  if (!userData?.user) return;
+  let query = stockgrindSupabase.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null);
+  if (currentUser?.role !== 'Global Admin') query = query.eq('recipient_user_id', userData.user.id);
+  const { error } = await query;
+  if (error) console.warn(error);
+  await stockgrindLoadRemoteData();
+}
+async function handleForgotPassword() {
+  const email = document.getElementById('login-email').value.trim();
+  if (!email) { stockgrindShowAuthMessage('Enter your work email address first.', 'error'); return; }
+  if (!stockgrindSupabase) { stockgrindShowAuthMessage('Supabase is not configured.', 'error'); return; }
+  const { error } = await stockgrindSupabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+  stockgrindShowAuthMessage(error ? error.message : 'If the account exists, a password reset email will be sent.', error ? 'error' : 'success');
+}
+async function handleLogout() {
+  if (stockgrindRealtimeChannel && stockgrindSupabase) await stockgrindSupabase.removeChannel(stockgrindRealtimeChannel);
+  stockgrindRealtimeChannel = null;
+  if (stockgrindSupabase) await stockgrindSupabase.auth.signOut();
+  currentUser = null;
+  localStorage.removeItem(SESSION_KEY);
+  document.getElementById('app')?.classList.add('hidden');
+  document.getElementById('auth-screen')?.classList.remove('hidden');
+}
+function handleAdminSetup() {
+  stockgrindShowAuthMessage('Create the first Global Admin through Supabase Dashboard → Authentication → Users, then promote that profile using the one-time SQL instruction in the setup guide.', 'info');
+}
+function handleAdminRecovery(e) {
+  if (e?.preventDefault) e.preventDefault();
+  stockgrindShowAuthMessage('The old browser recovery-key method is disabled. Use Supabase password recovery or the Supabase project owner account.', 'info');
+}
+function refreshAuthMode() {
+  if (APP_MODE === 'admin') {
+    const subtitle = document.getElementById('auth-subtitle');
+    if (subtitle) subtitle.textContent = 'Sign in with your approved Global Admin account';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => { stockgrindInit().catch(err => { console.error(err); stockgrindShowAuthMessage(err.message || 'Stock Grind connection failed.', 'error'); }); });
+</script>
+</body>
+</html>
