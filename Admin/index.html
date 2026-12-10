@@ -925,15 +925,19 @@
                     <form onsubmit="handleSaveSettings(event)" class="space-y-6">
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                             <div id="settings-user-management" class="space-y-4">
+                    <div id="pending-requests-card" class="hidden bg-white rounded-2xl border border-amber-300 shadow-sm overflow-hidden">
+                        <div class="px-5 py-3 bg-amber-50 border-b border-amber-200 flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-amber-800"><i class="fa-solid fa-user-clock mr-2"></i>Pending Registration Requests <span id="pending-count" class="ml-1 px-2 py-0.5 bg-amber-500 text-white rounded-full text-[11px]">0</span></h3>
+                            <span class="text-[11px] text-amber-700">Accept = choose the branch they will work in</span>
+                        </div>
+                        <div id="pending-requests-list" class="divide-y divide-slate-100"></div>
+                    </div>
                     <div class="flex items-center justify-between bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
                         <div>
                             <h2 class="text-base font-bold text-slate-800">User Access Control & Roles</h2>
-                            <p class="text-xs text-slate-500">Manage account privileges and branch staff assignments</p>
+                            <p class="text-xs text-slate-500">Staff register in the Branch &amp; Staff portal. Accept them above, then change their branch or role here at any time.</p>
                         </div>
-                        <button type="button" id="btn-add-user" onclick="openModal('user-modal')" class="accent-gradient text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-md flex items-center gap-2">
-                            <i class="fa-solid fa-user-plus"></i>
-                            <span>Add New User</span>
-                        </button>
+                        <button type="button" id="btn-add-user" class="hidden"></button>
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
@@ -1139,8 +1143,8 @@
                     <input type="text" id="modal-branch-name" required class="w-full p-2 bg-slate-50 border rounded-lg outline-none">
                 </div>
                 <div>
-                    <label class="block font-semibold text-slate-600 mb-1">Branch Lead Manager</label>
-                    <input type="text" id="modal-branch-manager" required class="w-full p-2 bg-slate-50 border rounded-lg outline-none">
+                    <label class="block font-semibold text-slate-600 mb-1">Branch Lead Manager <span class="font-normal text-slate-400">(optional - assign real accounts from the branch card)</span></label>
+                    <input type="text" id="modal-branch-manager" class="w-full p-2 bg-slate-50 border rounded-lg outline-none">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -1193,6 +1197,32 @@
                 <div class="pt-2 flex justify-end gap-2">
                     <button type="button" onclick="closeModal('order-modal')" class="px-4 py-2 border rounded-lg">Cancel</button>
                     <button type="submit" class="px-4 py-2 accent-gradient text-white rounded-lg font-semibold">Dispatch Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="approve-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="font-bold text-slate-800 text-sm">Accept registration &amp; assign branch</h3>
+                <button type="button" onclick="document.getElementById('approve-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="submitApproval(event)" class="space-y-3 text-sm">
+                <input type="hidden" id="approve-request-id">
+                <div id="approve-summary" class="p-3 bg-slate-50 rounded-lg text-xs text-slate-600"></div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Role</label>
+                    <select id="approve-role" class="w-full p-2 bg-slate-50 border rounded-lg outline-none"><option>Branch Manager</option><option>Inventory Staff</option></select>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Assign to branch</label>
+                    <select id="approve-branch" required class="w-full p-2 bg-slate-50 border rounded-lg outline-none"></select>
+                    <p id="approve-no-branch" class="hidden text-xs text-rose-600 mt-1">No branches exist yet. Create a branch in the Branches tab first.</p>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="document.getElementById('approve-modal').classList.add('hidden')" class="px-4 py-2 border rounded-lg">Cancel</button>
+                    <button type="submit" id="approve-submit" class="px-4 py-2 accent-gradient text-white rounded-lg font-semibold disabled:opacity-50">Accept &amp; Assign</button>
                 </div>
             </form>
         </div>
@@ -2028,8 +2058,8 @@
                 lowBody.innerHTML = sorted.length === 0
                     ? `<tr><td colspan="5" class="py-6 text-center text-slate-500">All items are above the low-stock threshold.</td></tr>`
                     : sorted.map(i => `<tr>
-                        <td class="py-3.5 px-5 font-semibold">${i.name}</td>
-                        <td class="py-3.5 px-5">${i.branch}</td>
+                        <td class="py-3.5 px-5 font-semibold">${sgEsc(i.name)}</td>
+                        <td class="py-3.5 px-5">${sgEsc(branchDisplayName(i.branch))}</td>
                         <td class="py-3.5 px-5 text-right font-extrabold text-rose-600 text-lg">${i.qty}</td>
                         <td class="py-3.5 px-5 text-center"><span class="inline-flex items-center gap-1.5 px-3 py-1 bg-rose-100 text-rose-700 border border-rose-300 text-sm font-bold rounded-full"><i class="fa-solid fa-triangle-exclamation"></i>Low Stock</span></td>
                         <td class="py-3.5 px-5 text-center">${canOrder ? `<button onclick="reorderItem(${i.id})" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-sm font-semibold"><i class="fa-solid fa-rotate-right mr-1.5"></i>Reorder</button>` : `<span class="text-sm text-slate-500">Ask a manager</span>`}</td>
@@ -2059,12 +2089,12 @@
                     ? `<tr><td colspan="5" class="py-6 text-center text-slate-400">No activity logs recorded yet.</td></tr>`
                     : displayLogs.map(a => `
                         <tr class="hover:bg-slate-50/50">
-                            <td class="py-3.5 px-5 font-medium">${a.branch}</td>
-                            <td class="py-3.5 px-5 font-mono text-slate-500">${a.sku}</td>
-                            <td class="py-3.5 px-5">${a.action}</td>
-                            <td class="py-3.5 px-5 text-slate-400">${a.time}</td>
+                            <td class="py-3.5 px-5 font-medium">${sgEsc(a.branch)}</td>
+                            <td class="py-3.5 px-5 font-mono text-slate-500">${sgEsc(a.sku)}</td>
+                            <td class="py-3.5 px-5">${sgEsc(a.action)}</td>
+                            <td class="py-3.5 px-5 text-slate-400">${sgEsc(a.time)}</td>
                             <td class="py-3.5 px-5">
-                                <span class="px-2 py-1 accent-light-bg accent-text text-[11px] font-semibold rounded-md">${a.status}</span>
+                                <span class="px-2 py-1 accent-light-bg accent-text text-[11px] font-semibold rounded-md">${sgEsc(a.status)}</span>
                             </td>
                         </tr>
                     `).join('');
@@ -2108,10 +2138,10 @@
 
                     return `
                         <tr class="hover:bg-slate-50/50">
-                            <td class="py-4 px-6 font-semibold">${item.name}</td>
-                            <td class="py-4 px-6 font-mono text-slate-500">${item.sku}</td>
-                            <td class="py-4 px-6">${item.category}</td>
-                            <td class="py-4 px-6">${branchDisplayName(item.branch)}</td>
+                            <td class="py-4 px-6 font-semibold">${sgEsc(item.name)}</td>
+                            <td class="py-4 px-6 font-mono text-slate-500">${sgEsc(item.sku)}</td>
+                            <td class="py-4 px-6">${sgEsc(item.category)}</td>
+                            <td class="py-4 px-6">${sgEsc(branchDisplayName(item.branch))}</td>
                             <td class="py-4 px-6 text-right font-bold ${isLow ? 'text-rose-600' : ''}">${item.qty}</td>
                             <td class="py-4 px-6 text-right">${appSettings.currency}${item.price.toFixed(2)}</td>
                             <td class="py-4 px-6 text-center">${statusBadge}</td>
@@ -2169,11 +2199,11 @@
                 const change = entry.change > 0 ? `+${entry.change}` : entry.change < 0 ? `${entry.change}` : '—';
                 return `<tr class="hover:bg-slate-50/70">
                     <td class="py-3 px-5 whitespace-nowrap text-slate-500">${date.toLocaleString()}</td>
-                    <td class="py-3 px-5"><div class="font-semibold text-slate-800">${entry.name}</div><div class="text-xs text-slate-400 font-mono">${entry.sku}</div></td>
-                    <td class="py-3 px-5">${entry.branch}</td>
-                    <td class="py-3 px-5">${entry.action}</td>
+                    <td class="py-3 px-5"><div class="font-semibold text-slate-800">${sgEsc(entry.name)}</div><div class="text-xs text-slate-400 font-mono">${sgEsc(entry.sku)}</div></td>
+                    <td class="py-3 px-5">${sgEsc(entry.branch)}</td>
+                    <td class="py-3 px-5">${sgEsc(entry.action)}</td>
                     <td class="py-3 px-5 text-right font-bold ${entry.change > 0 ? 'text-emerald-600' : entry.change < 0 ? 'text-rose-600' : 'text-slate-400'}">${change}</td>
-                    <td class="py-3 px-5 text-slate-500">${entry.user}</td>
+                    <td class="py-3 px-5 text-slate-500">${sgEsc(entry.user)}</td>
                 </tr>`;
             }).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">No inventory history found for this period.</td></tr>`;
         }
@@ -2410,9 +2440,9 @@
 
                     return `
                         <tr class="hover:bg-slate-50/50">
-                            <td class="py-3.5 px-6 font-mono font-bold text-slate-700">${o.id}</td>
-                            <td class="py-3.5 px-6">${branchDisplayName(o.dest)}</td>
-                            <td class="py-3.5 px-6">${o.items}</td>
+                            <td class="py-3.5 px-6 font-mono font-bold text-slate-700">${sgEsc(o.id)}</td>
+                            <td class="py-3.5 px-6">${sgEsc(branchDisplayName(o.dest))}</td>
+                            <td class="py-3.5 px-6">${sgEsc(o.items)}</td>
                             <td class="py-3.5 px-6 text-right">${o.count}</td>
                             <td class="py-3.5 px-6 text-right font-semibold">${appSettings.currency}${o.val.toFixed(2)}</td>
                             <td class="py-3.5 px-6 text-center">
@@ -2456,7 +2486,7 @@
             const val = count * unitPrice;
 
             const newOrder = {
-                id: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
+                id: `ORD-${Date.now().toString().slice(-7)}${Math.floor(10 + Math.random() * 90)}`,
                 dest,
                 items,
                 count,
@@ -3170,280 +3200,709 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-/* STOCK GRIND SHARED SUPABASE AUTH + REGISTRATION BRIDGE
-   Configure the same project URL and publishable key in BOTH HTML files.
-   Never put a Supabase secret/service_role key in browser code. */
+/* =====================================================================
+   STOCK GRIND v3 - SHARED SUPABASE DATA LAYER (same code in both apps)
+   - Supabase Auth login, admin approval of registrations
+   - branches / inventory / dispatches / logs live in Supabase (not localStorage)
+   - Realtime: every change shows up on the other side within a second
+   Only the publishable key is used here. Never put a service_role key in HTML.
+   ===================================================================== */
 const STOCKGRIND_SUPABASE_URL = 'https://yaflgrbxotyswcboreba.supabase.co';
 const STOCKGRIND_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_9GomWUUDmoYd97z1frPRAQ_X9bjZaHM';
-let stockgrindSupabase = null;
-let stockgrindRealtimeChannel = null;
 
+let sgDb = null, sgChannel = null, sgActive = false, sgLoading = false;
+let sgSyncing = false, sgSyncAgain = false, sgSyncTimer = null, sgReloadTimer = null, sgPollTimer = null;
+let sgLastWrite = 0, sgLoggingOut = false, sgLoadSeq = 0, sgSyncPending = false;
+let sgSnap = { branches: new Map(), inventory: new Map(), orders: new Map() };
+let sgRemoteNotifs = [], sgLocalNotifs = [];
+const SG_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/* ---------- small helpers ---------- */
+const sgIsAdmin = () => currentUser?.role === 'Global Admin';
+function sgEsc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function stockgrindEscapeHTML(v) { return sgEsc(v); }
+function sgToast(msg, type = 'info') { if (typeof showToast === 'function') showToast(msg, type); else alert(msg); }
+function stockgrindShowAuthMessage(m, t = 'info') { sgToast(m, t); }
 function stockgrindConfigured() {
-  return STOCKGRIND_SUPABASE_URL.startsWith('https://') &&
-    STOCKGRIND_SUPABASE_PUBLISHABLE_KEY.startsWith('sb_publishable_') &&
-    !STOCKGRIND_SUPABASE_URL.includes('PASTE_') &&
-    !STOCKGRIND_SUPABASE_PUBLISHABLE_KEY.includes('PASTE_');
+  return STOCKGRIND_SUPABASE_URL.startsWith('https://') && STOCKGRIND_SUPABASE_PUBLISHABLE_KEY.length > 20 &&
+    !STOCKGRIND_SUPABASE_URL.includes('PASTE_') && !STOCKGRIND_SUPABASE_PUBLISHABLE_KEY.includes('PASTE_');
 }
-function stockgrindShowAuthMessage(message, type='info') {
-  if (typeof showToast === 'function') showToast(message, type);
-  else alert(message);
+function sgFriendlyAuthError(err) {
+  const m = String(err?.message || err || '');
+  if (/invalid login credentials/i.test(m)) return 'Wrong email or password. (New accounts also need admin approval before they can sign in.)';
+  if (/email not confirmed/i.test(m)) return 'Your email is not confirmed yet. Open the confirmation email, or ask the admin to confirm it in Supabase.';
+  return m || 'Something went wrong.';
 }
-async function stockgrindGetProfile(userId) {
-  const { data, error } = await stockgrindSupabase.from('profiles')
-    .select('id, full_name, email, role, status, branch_id, branches(name, location)')
+
+/* ---------- row mappers (app shape <-> database shape) ---------- */
+const sgBranchFromDb = b => ({ id: b.id, name: b.name, location: b.location || '', lead: b.manager_name || '', capacity: Number(b.capacity) || 0, status: b.status || 'Active', used: 0 });
+const sgBranchToDb = b => ({ id: b.id, name: b.name, location: b.location || '', manager_name: b.lead || '', capacity: Number(b.capacity) || 0, status: b.status || 'Active' });
+const sgItemFromDb = r => ({ id: Number(r.id), name: r.name, sku: r.sku || '', category: r.category || '', qty: Number(r.qty) || 0, price: Number(r.price) || 0, branch: r.branch_id });
+const sgItemToDb = i => ({ id: Number(i.id), name: i.name, sku: i.sku || '', category: i.category || '', qty: Number(i.qty) || 0, price: Math.round((Number(i.price) || 0) * 100) / 100, branch_id: i.branch });
+const sgOrderFromDb = r => ({ id: r.id, dest: r.destination_branch_id, items: r.items || '', count: Number(r.item_count) || 0, unitPrice: Number(r.unit_price) || 0, val: Number(r.total_value) || 0, status: r.status });
+const sgOrderToDb = o => ({ id: o.id, destination_branch_id: o.dest, items: o.items || '', item_count: Number(o.count) || 0, unit_price: Math.round((Number(o.unitPrice) || 0) * 100) / 100, total_value: Math.round((Number(o.val) || 0) * 100) / 100, status: o.status });
+
+/* ---------- profile ---------- */
+async function sgGetProfile(userId) {
+  const { data, error } = await sgDb.from('profiles')
+    .select('id, full_name, email, role, status, branch_id')
     .eq('id', userId).maybeSingle();
   if (error) throw error;
   return data;
 }
-async function stockgrindLoadRemoteData() {
-  if (!stockgrindSupabase?.auth) return;
-  const { data: authData } = await stockgrindSupabase.auth.getUser();
-  const authUser = authData?.user;
-  if (!authUser) return;
 
-  if (currentUser?.role === 'Global Admin') {
-    const { data: profileRows, error: profileError } = await stockgrindSupabase.from('profiles')
-      .select('id,full_name,email,role,status,branch_id,branches(name,location)').order('created_at', { ascending: true });
-    if (!profileError) usersData = (profileRows || []).map(p => ({
-      id:p.id, name:p.full_name, email:p.email, role:p.role,
-      branch:p.branches?.name || 'All Branches', branchId:p.branch_id, status:p.status
-    }));
-    else console.warn('Stock Grind profiles:', profileError.message);
-  }
+/* ---------- LOAD everything from Supabase (RLS decides what each user gets) ---------- */
+async function sgLoadAll() {
+  if (!sgDb || !currentUser) return;
+  const seq = ++sgLoadSeq;
+  const admin = sgIsAdmin();
+  const q = [
+    ['branches', sgDb.from('branches').select('*').order('created_at', { ascending: true })],
+    ['inventory_items', sgDb.from('inventory_items').select('*').order('created_at', { ascending: false })],
+    ['dispatches', sgDb.from('dispatches').select('*').order('created_at', { ascending: false })],
+    ['activity_logs', sgDb.from('activity_logs').select('*').order('created_at', { ascending: false }).limit(5)],
+    ['inventory_history', sgDb.from('inventory_history').select('*').order('created_at', { ascending: false }).limit(200)],
+    ['profiles', sgDb.from('profiles').select('id, full_name, email, role, status, branch_id, created_at').order('created_at', { ascending: true })],
+    ['notifications', sgDb.from('notifications').select('id, title, message, type, request_id, read_at, created_at').order('created_at', { ascending: false }).limit(30)],
+    ['registration_requests', admin
+      ? sgDb.from('registration_requests').select('id, user_id, full_name, email, requested_role, requested_at').eq('status', 'pending').order('requested_at', { ascending: true })
+      : Promise.resolve({ data: [], error: null })]
+  ];
+  const res = await Promise.all(q.map(x => x[1]));
+  res.forEach((r, i) => { if (r.error) throw new Error(`${q[i][0]}: ${r.error.message}`); });
+  if (seq !== sgLoadSeq) return;            // a newer load started; drop this one
 
-  const { data: rows, error: notifError } = await stockgrindSupabase.from('notifications')
-    .select('id,title,message,type,read_at,request_id,created_at')
-    .order('created_at', { ascending: false }).limit(50);
-  if (notifError) console.warn('Stock Grind notifications:', notifError.message);
-  if (!notifError) {
-    notificationsData = (rows || []).map(n => ({
-      id: n.id, title: n.title, message: n.message, type: n.type || 'info',
-      read: !!n.read_at, requestId: n.request_id || null,
-      time: n.created_at || new Date().toISOString()
-    }));
-  }
+  sgLoading = true;
+  try {
+    branchesData = res[0].data.map(sgBranchFromDb);
+    inventoryData = res[1].data.map(sgItemFromDb);
+    ordersData = res[2].data.map(sgOrderFromDb);
+    activityLogs = res[3].data.map(l => ({ branch: l.branch_label || 'Global', sku: l.sku || 'SYSTEM', action: l.action, time: new Date(l.created_at).toLocaleString(), status: l.status || 'Updated' }));
+    inventoryHistory = res[4].data.map(h => ({ id: h.id, timestamp: h.created_at, name: h.item_name, sku: h.sku || '-', branch: h.branch_label || '', action: h.action, change: Number(h.change) || 0, user: h.user_name || 'System' }));
+    usersData = res[5].data.map(p => ({ id: p.id, name: p.full_name || p.email, email: p.email || '', role: p.role, branch: p.branch_id || 'All Branches', branchId: p.branch_id, status: p.status }));
+    const clearedAt = Number(localStorage.getItem('sg_notif_cleared_' + currentUser.id) || 0);
+    sgRemoteNotifs = res[6].data
+      .filter(n => new Date(n.created_at).getTime() > clearedAt)
+      .map(n => ({ id: n.id, title: n.title, message: n.message, type: n.type, requestId: n.request_id, read: !!n.read_at, time: n.created_at }));
+    pendingRoleRequests = res[7].data.map(r => ({ id: r.id, name: r.full_name, email: r.email, role: r.requested_role, requestedAt: r.requested_at }));
+    sgRebuildNotifications();
 
-  if (currentUser?.role === 'Global Admin') {
-    const { data: requests, error: requestError } = await stockgrindSupabase.from('registration_requests')
-      .select('id,user_id,full_name,email,requested_role,status,requested_at')
-      .eq('status', 'pending').order('requested_at', { ascending: true });
-    if (requestError) console.warn('Stock Grind registration requests:', requestError.message);
-    if (!requestError) {
-      pendingRoleRequests = (requests || []).map(r => ({
-        id:r.id, userId:r.user_id, name:r.full_name, email:r.email,
-        role:r.requested_role, requestedAt:r.requested_at
-      }));
-    }
-  }
-  if (typeof renderNotifications === 'function') renderNotifications();
+    sgSnap.branches = new Map(branchesData.map(b => [String(b.id), JSON.stringify(sgBranchToDb(b))]));
+    sgSnap.inventory = new Map(inventoryData.map(i => [String(i.id), JSON.stringify(sgItemToDb(i))]));
+    sgSnap.orders = new Map(ordersData.map(o => [String(o.id), JSON.stringify(sgOrderToDb(o))]));
+  } finally { /* sgLoading is cleared by the caller after rendering */ }
 }
+
+function sgRenderAll() {
+  populateBranchDropdowns();
+  renderInventoryTable();
+  renderBranchesGrid();
+  renderOrdersTable();
+  renderUsersTable();
+  renderNotifications();
+  renderInventoryHistory();
+  sgRenderPending();
+  updateDashboardMetrics();
+}
+async function sgReloadAndRender() {
+  if (!sgActive) return;
+  if (sgSyncing || sgSyncPending) { sgScheduleReload(300); return; }   // never overwrite edits that are still being saved
+  try {
+    await sgLoadAll();
+    sgRenderAll();
+  } catch (err) { console.error(err); }
+  finally { sgLoading = false; }
+}
+function sgScheduleReload(ms = 250) {
+  clearTimeout(sgReloadTimer);
+  sgReloadTimer = setTimeout(sgReloadAndRender, ms);
+}
+
+/* ---------- SAVE: diff the app arrays against what Supabase last returned ---------- */
+function saveAllState() {
+  try { localStorage.setItem('sg_settings', JSON.stringify(appSettings)); } catch (e) { /* ignore */ }
+  if (sgActive && !sgLoading) { sgSyncPending = true; clearTimeout(sgSyncTimer); sgSyncTimer = setTimeout(sgRunSync, 120); }
+}
+async function sgRunSync() {
+  sgSyncPending = false;
+  if (!sgDb || !currentUser || !sgActive || sgLoading) return;
+  if (sgSyncing) { sgSyncAgain = true; return; }
+  sgSyncing = true;
+  let problem = null;
+  try {
+    do {
+      sgSyncAgain = false;
+      const plans = [
+        ['branches', 'branches', branchesData, sgBranchToDb],
+        ['inventory_items', 'inventory', inventoryData, sgItemToDb],
+        ['dispatches', 'orders', ordersData, sgOrderToDb]
+      ];
+      for (const [table, key, arr, toDb] of plans) {
+        const snap = sgSnap[key];
+        const seen = new Set();
+        for (const row of arr.slice()) {
+          const p = toDb(row);
+          const k = String(p.id);
+          seen.add(k);
+          const json = JSON.stringify(p);
+          const prev = snap.get(k);
+          if (prev === json) continue;
+          if (key === 'inventory' && !SG_UUID.test(String(p.branch_id))) {
+            inventoryData = inventoryData.filter(i => String(i.id) !== k);
+            problem = 'Create a branch first - stock must belong to a branch.';
+            continue;
+          }
+          let r;
+          if (prev === undefined) r = await sgDb.from(table).insert(p).select('id');
+          else r = await sgDb.from(table).update(p).eq('id', p.id).select('id');
+          if (r.error) { problem = r.error.message; continue; }
+          if (!r.data || !r.data.length) { problem = 'A change was not saved (no permission, or the record was removed).'; continue; }
+          snap.set(k, json);
+          sgLastWrite = Date.now();
+        }
+        for (const k of [...snap.keys()]) {
+          if (seen.has(k)) continue;
+          const r = await sgDb.from(table).delete().eq('id', key === 'inventory' ? Number(k) : k).select('id');
+          if (r.error) { problem = r.error.message; continue; }
+          snap.delete(k);
+          sgLastWrite = Date.now();
+        }
+      }
+    } while (sgSyncAgain);
+  } catch (err) { problem = err.message || String(err); }
+  finally { sgSyncing = false; }
+  if (problem) {
+    console.warn('Stock Grind sync:', problem);
+    sgToast('Not saved: ' + problem, 'error');
+    sgScheduleReload(100);   // show the server truth again
+  }
+}
+
+/* ---------- REALTIME ---------- */
+function sgSubscribe() {
+  if (sgChannel) { sgDb.removeChannel(sgChannel); sgChannel = null; }
+  const tables = ['branches', 'inventory_items', 'dispatches', 'activity_logs', 'inventory_history', 'notifications', 'registration_requests', 'profiles'];
+  let ch = sgDb.channel('stockgrind-live-' + currentUser.id);
+  tables.forEach(t => {
+    ch = ch.on('postgres_changes', { event: '*', schema: 'public', table: t }, payload => sgOnChange(t, payload));
+  });
+  sgChannel = ch.subscribe(status => {
+    if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.warn('Realtime status:', status);
+  });
+  clearInterval(sgPollTimer);
+  sgPollTimer = setInterval(() => { if (!document.hidden && !sgSyncing) sgScheduleReload(0); }, 60000);   // safety net
+}
+async function sgOnChange(table, payload) {
+  if (!sgActive) return;
+  if (table === 'profiles' && payload.new?.id === currentUser.id) { await sgRefreshSelf(); return; }
+  if (table === 'notifications' && payload.eventType === 'INSERT' && payload.new?.title) {
+    sgToast(payload.new.title + (payload.new.message ? ' - ' + payload.new.message : ''), 'info');
+  } else if (table === 'registration_requests' && payload.eventType === 'INSERT' && sgIsAdmin()) {
+    sgToast('New registration request. Open Settings > User Access Control to accept or deny.', 'info');
+  } else if (Date.now() - sgLastWrite > 3000 && ['branches', 'inventory_items', 'dispatches'].includes(table)) {
+    sgToast('Live update received', 'info');
+  }
+  sgScheduleReload(250);
+}
+async function sgRefreshSelf() {
+  let prof = null;
+  try { prof = await sgGetProfile(currentUser.id); } catch (e) { console.warn(e); }
+  if (!prof || prof.status !== 'active' || !APP_ALLOWED_ROLES.includes(prof.role)) {
+    await sgForceLogout('Your access was changed by an administrator.');
+    return;
+  }
+  const changed = prof.role !== currentUser.role || (prof.branch_id || null) !== (currentUser.branchId || null);
+  currentUser.role = prof.role;
+  currentUser.branchId = prof.branch_id || null;
+  currentUser.branch = prof.role === 'Global Admin' ? 'All Branches' : (prof.branch_id || 'Unassigned');
+  await sgReloadAndRender();
+  if (changed) {
+    applyRolePermissionsUI();
+    sgToast(prof.branch_id ? 'An admin updated your branch assignment.' : 'You are not assigned to a branch yet. Ask your admin.', 'info');
+  }
+}
+async function sgForceLogout(message) {
+  await handleLogout();
+  sgToast(message, 'error');
+}
+
+/* ---------- AUTH ---------- */
 async function stockgrindActivateSession(authUser) {
-  const profile = await stockgrindGetProfile(authUser.id);
+  let profile;
+  try { profile = await sgGetProfile(authUser.id); }
+  catch (err) {
+    console.error(err);
+    await sgDb.auth.signOut();
+    sgToast('Could not read your profile: ' + err.message + ' - run the Supabase SQL files (1 then 2).', 'error');
+    return false;
+  }
   if (!profile) {
-    await stockgrindSupabase.auth.signOut();
-    stockgrindShowAuthMessage('Your Stock Grind profile has not been created. Please contact the administrator.', 'error');
+    await sgDb.auth.signOut();
+    sgToast('No Stock Grind profile exists for this login. Admin: run 2_Make_Admin.sql. Staff: register in the Branch & Staff portal.', 'error');
     return false;
   }
-  if (profile.status !== 'active') {
-    await stockgrindSupabase.auth.signOut();
-    const msg = profile.status === 'denied'
-      ? 'Your registration request was denied. Please contact the Global Admin.'
-      : 'Your registration is still awaiting Global Admin approval. You cannot sign in yet.';
-    stockgrindShowAuthMessage(msg, 'info');
-    return false;
-  }
-  if (!APP_ALLOWED_ROLES.includes(profile.role)) {
-    await stockgrindSupabase.auth.signOut();
-    stockgrindShowAuthMessage(`Access denied for role "${profile.role}". ${OTHER_PORTAL_HINT}`, 'error');
-    return false;
-  }
+  if (profile.status === 'pending') { await sgDb.auth.signOut(); sgToast('Your registration is waiting for admin approval.', 'info'); return false; }
+  if (profile.status === 'denied') { await sgDb.auth.signOut(); sgToast('Your registration request was denied. Contact your administrator.', 'error'); return false; }
+  if (profile.status !== 'active') { await sgDb.auth.signOut(); sgToast('Your account is suspended. Contact your administrator.', 'error'); return false; }
+  if (!APP_ALLOWED_ROLES.includes(profile.role)) { await sgDb.auth.signOut(); sgToast(OTHER_PORTAL_HINT, 'error'); return false; }
+
   currentUser = {
-    id: profile.id, name: profile.full_name || authUser.email,
-    email: profile.email || authUser.email, role: profile.role,
-    branch: profile.branches?.name || 'All Branches', branchId: profile.branch_id || null
+    id: profile.id,
+    name: profile.full_name || authUser.email,
+    email: profile.email || authUser.email,
+    role: profile.role,
+    branchId: profile.branch_id || null,
+    branch: profile.role === 'Global Admin' ? 'All Branches' : (profile.branch_id || 'Unassigned'),
+    status: 'Active'
   };
-  // Supabase Auth owns the session. Do not copy credentials or session objects into app localStorage.
-  localStorage.removeItem(SESSION_KEY);
-  await stockgrindLoadRemoteData();
-  if (typeof launchDashboard === 'function') launchDashboard();
-  if (typeof addNotification === 'function') {
-    // Session notices remain local UI notices; registration notifications are shared in Supabase.
-    addNotification('User Session Active', `Logged in as ${currentUser.name} (${currentUser.role})`, 'info');
+  try {
+    sgActive = false;
+    await sgLoadAll();
+  } catch (err) {
+    console.error(err);
+    sgLoading = false;
+    await sgDb.auth.signOut();
+    currentUser = null;
+    sgToast('Could not load data: ' + err.message + ' - run the Supabase SQL files (1 then 2).', 'error');
+    return false;
   }
-  stockgrindSubscribeRealtime();
+  try {
+    launchDashboard();
+    sgRenderAll();
+  } finally { sgLoading = false; }
+  sgActive = true;
+  sgSubscribe();
+  if (currentUser.role !== 'Global Admin' && !currentUser.branchId) {
+    sgToast('You are not assigned to a branch yet. Ask your admin to assign you.', 'info');
+  }
   return true;
 }
+
 async function stockgrindInit() {
-  // Remove legacy browser-side account/password and fake-session caches. Supabase Auth is authoritative.
-  localStorage.removeItem('sg_users');
-  localStorage.removeItem('sg_pending_role_requests');
-  localStorage.removeItem(SESSION_KEY);
-  usersData = [];
-  pendingRoleRequests = [];
-  if (!stockgrindConfigured()) {
-    stockgrindShowAuthMessage('Supabase is not configured yet. Add your project URL and publishable key in this HTML file, then redeploy.', 'error');
-    return;
-  }
-  if (!window.supabase?.createClient) {
-    stockgrindShowAuthMessage('Could not load the Supabase client library. Check your internet connection.', 'error');
-    return;
-  }
-  stockgrindSupabase = window.supabase.createClient(STOCKGRIND_SUPABASE_URL, STOCKGRIND_SUPABASE_PUBLISHABLE_KEY, {
+  ['sg_users', 'sg_pending_role_requests', 'sg_branches', 'sg_inventory', 'sg_orders', 'sg_logs', 'sg_notifications', 'sg_inventory_history', 'sg_session_admin', 'sg_session_staff']
+    .forEach(k => localStorage.removeItem(k));
+  branchesData = []; inventoryData = []; ordersData = []; activityLogs = []; notificationsData = [];
+  usersData = []; pendingRoleRequests = []; inventoryHistory = [];
+  refreshAuthMode();
+  if (!stockgrindConfigured()) { sgToast('Supabase is not configured in this HTML file.', 'error'); return; }
+  if (!window.supabase?.createClient) { sgToast('Could not load the Supabase library. Check your internet connection.', 'error'); return; }
+  sgDb = window.supabase.createClient(STOCKGRIND_SUPABASE_URL, STOCKGRIND_SUPABASE_PUBLISHABLE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
-  const { data, error } = await stockgrindSupabase.auth.getSession();
+  sgDb.auth.onAuthStateChange(event => {
+    if (event === 'SIGNED_OUT' && currentUser && !sgLoggingOut) window.location.reload();
+  });
+  const { data, error } = await sgDb.auth.getSession();
   if (error) console.error(error);
   if (data?.session?.user) await stockgrindActivateSession(data.session.user);
-  else {
-    currentUser = null;
-    document.getElementById('auth-screen')?.classList.remove('hidden');
-    document.getElementById('app')?.classList.add('hidden');
-  }
-}
-function stockgrindEscapeHTML(value) {
-  return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-}
-function renderNotifications() {
-  const list = document.getElementById('notifications-list');
-  const badge = document.getElementById('notification-badge');
-  const unreadCount = (notificationsData || []).filter(n => !n.read).length;
-  if (badge) { badge.textContent = unreadCount; badge.classList.toggle('hidden', unreadCount === 0); }
-  if (!list) return;
-  if (!notificationsData?.length) { list.innerHTML = '<div class="p-4 text-center text-slate-400">No notifications</div>'; return; }
-  list.innerHTML = notificationsData.map(n => {
-    const date = n.time && n.time !== 'Just now' ? new Date(n.time).toLocaleString() : 'Just now';
-    const title = stockgrindEscapeHTML(n.title);
-    const message = stockgrindEscapeHTML(n.message);
-    const safeId = stockgrindEscapeHTML(n.id);
-    const requestPending = n.requestId && currentUser?.role === 'Global Admin' && pendingRoleRequests.some(r => String(r.id) === String(n.requestId));
-    const actions = requestPending
-      ? `<div class="flex gap-2 mt-2"><button onclick="decideRoleRequest('${safeId}', 'approved')" class="px-2.5 py-1 rounded-md bg-emerald-600 text-white text-[10px] font-semibold hover:bg-emerald-700">Accept</button><button onclick="decideRoleRequest('${safeId}', 'denied')" class="px-2.5 py-1 rounded-md bg-rose-600 text-white text-[10px] font-semibold hover:bg-rose-700">Deny</button></div>`
-      : (n.read ? '<span class="text-[9px] text-slate-400 font-semibold">READ</span>' : `<button onclick="markNotificationRead('${safeId}')" class="mt-1 text-[10px] accent-text font-semibold hover:underline">Mark as Read</button>`);
-    return `<div class="p-3 ${n.read ? 'opacity-60' : 'hover:bg-slate-50'} transition-all flex items-start gap-2.5"><div class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${n.read ? 'bg-slate-300' : n.type === 'alert' ? 'bg-rose-500' : n.type === 'success' ? 'bg-emerald-500' : 'bg-blue-500'}"></div><div class="flex-1 min-w-0"><div class="font-semibold text-slate-800 text-[11px]">${title}</div><div class="text-slate-500 text-[10px] mt-0.5">${message}</div><div class="text-slate-400 text-[9px] mt-1">${stockgrindEscapeHTML(date)}</div>${actions}</div></div>`;
-  }).join('');
+  else { currentUser = null; document.getElementById('auth-screen')?.classList.remove('hidden'); document.getElementById('app')?.classList.add('hidden'); }
 }
 
-function stockgrindSubscribeRealtime() {
-  if (!stockgrindSupabase || !currentUser) return;
-  if (stockgrindRealtimeChannel) stockgrindSupabase.removeChannel(stockgrindRealtimeChannel);
-  stockgrindRealtimeChannel = stockgrindSupabase.channel('stockgrind-live-' + currentUser.id)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, async () => {
-      await stockgrindLoadRemoteData();
-      if (typeof showToast === 'function') showToast('You have a new Stock Grind notification.', 'info');
-    })
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'registration_requests' }, async () => {
-      await stockgrindLoadRemoteData();
-    })
-    .subscribe();
-}
-
-/* Supabase Auth replaces the old localStorage email/password authentication. */
 async function handleLoginSubmit(e) {
   e.preventDefault();
-  if (!stockgrindSupabase) { stockgrindShowAuthMessage('Supabase is not configured.'); return; }
+  if (!sgDb) { sgToast('Supabase is not configured.', 'error'); return; }
   const email = document.getElementById('login-email').value.trim().toLowerCase();
   const password = document.getElementById('login-password').value;
-  const { data, error } = await stockgrindSupabase.auth.signInWithPassword({ email, password });
-  if (error) { stockgrindShowAuthMessage(error.message || 'Unable to sign in.', 'error'); return; }
+  const { data, error } = await sgDb.auth.signInWithPassword({ email, password });
+  if (error) { sgToast(sgFriendlyAuthError(error), 'error'); return; }
   try { await stockgrindActivateSession(data.user); }
   catch (err) {
-    await stockgrindSupabase.auth.signOut();
-    stockgrindShowAuthMessage(err.message || 'Could not load your Stock Grind profile.', 'error');
+    console.error(err);
+    sgLoading = false;
+    await sgDb.auth.signOut();
+    sgToast('Sign-in failed: ' + (err.message || err), 'error');
   }
 }
 
 async function handleSignupSubmit(e) {
   e.preventDefault();
-  if (APP_MODE === 'admin') {
-    stockgrindShowAuthMessage('Global Admin accounts are provisioned securely from Supabase Dashboard. Ask the project owner to create your admin account.', 'info');
-    return;
-  }
-  if (!stockgrindSupabase) { stockgrindShowAuthMessage('Supabase is not configured.'); return; }
+  if (APP_MODE === 'admin') { sgToast('Admin accounts are created by the project owner in Supabase (see the setup guide).', 'info'); return; }
+  if (!sgDb) { sgToast('Supabase is not configured.', 'error'); return; }
   const name = document.getElementById('signup-name').value.trim();
   const email = document.getElementById('signup-email').value.trim().toLowerCase();
   const role = document.getElementById('signup-role').value;
   const password = document.getElementById('signup-password').value;
   const confirmPassword = document.getElementById('signup-confirm-password').value;
-  if (!['Branch Manager','Inventory Staff'].includes(role)) { stockgrindShowAuthMessage('Choose Branch Manager or Inventory Staff.', 'error'); return; }
-  if (password.length < 8) { stockgrindShowAuthMessage('Use a password with at least 8 characters.', 'error'); return; }
-  if (password !== confirmPassword) { stockgrindShowAuthMessage('Passwords do not match.', 'error'); return; }
-  const { data, error } = await stockgrindSupabase.auth.signUp({
+  if (!['Branch Manager', 'Inventory Staff'].includes(role)) { sgToast('Choose Branch Manager or Inventory Staff.', 'error'); return; }
+  if (password.length < 8) { sgToast('Use a password with at least 8 characters.', 'error'); return; }
+  if (password !== confirmPassword) { sgToast('Passwords do not match.', 'error'); return; }
+  const { data, error } = await sgDb.auth.signUp({
     email, password,
     options: { data: { full_name: name, requested_role: role }, emailRedirectTo: window.location.origin }
   });
-  if (error) { stockgrindShowAuthMessage(error.message, 'error'); return; }
+  if (error) { sgToast(error.message, 'error'); return; }
+  if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+    sgToast('This email is already registered. Try signing in.', 'error'); return;
+  }
+  if (data?.session) await sgDb.auth.signOut();   // never stay signed in while pending
   document.querySelector('#auth-form-signup form')?.reset();
   switchAuthTab('login');
   document.getElementById('login-email').value = email;
-  stockgrindShowAuthMessage(data.session
-    ? 'Registration submitted. A Global Admin must approve your account before you can sign in.'
-    : 'Registration received. Check your email if confirmation is enabled. A Global Admin must approve your account before you can sign in.', 'info');
+  sgToast('Request sent. A Global Admin must approve your account (and assign your branch) before you can sign in.', 'info');
 }
 
-async function decideRoleRequest(requestId, decision) {
-  if (!currentUser || currentUser.role !== 'Global Admin') {
-    stockgrindShowAuthMessage('Only a Global Admin can approve or deny registration requests.', 'error'); return;
-  }
-  if (!['approved','denied'].includes(decision)) return;
-  const { error } = await stockgrindSupabase.rpc('review_registration_request', {
-    p_request_id: requestId, p_decision: decision, p_branch_id: null
-  });
-  if (error) { stockgrindShowAuthMessage(error.message || 'Could not update the registration request.', 'error'); return; }
-  await stockgrindLoadRemoteData();
-  stockgrindShowAuthMessage(decision === 'approved' ? 'Registration approved. The user can now sign in.' : 'Registration request denied.', decision === 'approved' ? 'success' : 'info');
-}
-
-async function markNotificationRead(id) {
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(id))) {
-    const local = notificationsData.find(n => String(n.id) === String(id));
-    if (local) local.read = true;
-    if (typeof renderNotifications === 'function') renderNotifications();
-    return;
-  }
-  const { error } = await stockgrindSupabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', id);
-  if (error) console.warn(error);
-  await stockgrindLoadRemoteData();
-}
-async function markAllNotificationsRead() {
-  const { data: userData } = await stockgrindSupabase.auth.getUser();
-  if (!userData?.user) return;
-  let query = stockgrindSupabase.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null);
-  if (currentUser?.role !== 'Global Admin') query = query.eq('recipient_user_id', userData.user.id);
-  const { error } = await query;
-  if (error) console.warn(error);
-  await stockgrindLoadRemoteData();
-}
 async function handleForgotPassword() {
   const email = document.getElementById('login-email').value.trim();
-  if (!email) { stockgrindShowAuthMessage('Enter your work email address first.', 'error'); return; }
-  if (!stockgrindSupabase) { stockgrindShowAuthMessage('Supabase is not configured.', 'error'); return; }
-  const { error } = await stockgrindSupabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
-  stockgrindShowAuthMessage(error ? error.message : 'If the account exists, a password reset email will be sent.', error ? 'error' : 'success');
+  if (!email) { sgToast('Enter your email address first.', 'error'); return; }
+  if (!sgDb) return;
+  const { error } = await sgDb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+  sgToast(error ? error.message : 'If the account exists, a password reset email will be sent.', error ? 'error' : 'success');
 }
+
 async function handleLogout() {
-  if (stockgrindRealtimeChannel && stockgrindSupabase) await stockgrindSupabase.removeChannel(stockgrindRealtimeChannel);
-  stockgrindRealtimeChannel = null;
-  if (stockgrindSupabase) await stockgrindSupabase.auth.signOut();
+  sgLoggingOut = true;
+  sgActive = false;
+  clearInterval(sgPollTimer); clearTimeout(sgSyncTimer); clearTimeout(sgReloadTimer);
+  try { if (sgChannel && sgDb) await sgDb.removeChannel(sgChannel); } catch (e) { /* ignore */ }
+  sgChannel = null;
+  try { if (sgDb) await sgDb.auth.signOut(); } catch (e) { /* ignore */ }
   currentUser = null;
-  localStorage.removeItem(SESSION_KEY);
+  branchesData = []; inventoryData = []; ordersData = []; activityLogs = []; usersData = []; pendingRoleRequests = []; inventoryHistory = [];
+  sgRemoteNotifs = []; sgLocalNotifs = []; notificationsData = [];
   document.getElementById('app')?.classList.add('hidden');
   document.getElementById('auth-screen')?.classList.remove('hidden');
+  sgLoggingOut = false;
 }
-function handleAdminSetup() {
-  stockgrindShowAuthMessage('Create the first Global Admin through Supabase Dashboard → Authentication → Users, then promote that profile using the one-time SQL instruction in the setup guide.', 'info');
-}
-function handleAdminRecovery(e) {
-  if (e?.preventDefault) e.preventDefault();
-  stockgrindShowAuthMessage('The old browser recovery-key method is disabled. Use Supabase password recovery or the Supabase project owner account.', 'info');
-}
+function handleAdminSetup() { sgToast('Admin accounts are created in Supabase (see the setup guide).', 'info'); }
+function handleAdminRecovery(e) { if (e?.preventDefault) e.preventDefault(); sgToast('Use "Forgot password" or ask the project owner.', 'info'); }
 function refreshAuthMode() {
-  if (APP_MODE === 'admin') {
-    const subtitle = document.getElementById('auth-subtitle');
-    if (subtitle) subtitle.textContent = 'Sign in with your approved Global Admin account';
+  if (APP_MODE !== 'admin') return;
+  const subtitle = document.getElementById('auth-subtitle');
+  if (subtitle) subtitle.textContent = 'Sign in with your Global Admin account';
+  const tab = document.getElementById('auth-tab-signup');
+  if (tab) tab.style.display = 'none';
+  document.querySelectorAll('[onclick="showRecovery()"]').forEach(el => el.remove());
+}
+
+/* ---------- NOTIFICATIONS ---------- */
+function sgRebuildNotifications() {
+  notificationsData = [...sgLocalNotifs, ...sgRemoteNotifs]
+    .sort((a, b) => new Date(b.time) - new Date(a.time)).slice(0, 30);
+}
+function addNotification(title, message, type = 'info') {
+  sgLocalNotifs.unshift({ id: 'local-' + Date.now() + Math.random().toString(36).slice(2, 5), title, message, type, read: false, time: new Date().toISOString() });
+  sgLocalNotifs = sgLocalNotifs.slice(0, 10);
+  sgRebuildNotifications();
+  renderNotifications();
+}
+async function markNotificationRead(id) {
+  const local = sgLocalNotifs.find(n => String(n.id) === String(id));
+  if (local) { local.read = true; sgRebuildNotifications(); renderNotifications(); return; }
+  const n = sgRemoteNotifs.find(x => String(x.id) === String(id));
+  if (n) n.read = true;
+  sgRebuildNotifications(); renderNotifications();
+  const { error } = await sgDb.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', id);
+  if (error) console.warn(error);
+}
+async function markAllNotificationsRead() {
+  sgLocalNotifs.forEach(n => n.read = true);
+  const ids = sgRemoteNotifs.filter(n => !n.read && !n.requestId).map(n => n.id);
+  sgRemoteNotifs.forEach(n => { if (!n.requestId) n.read = true; });
+  sgRebuildNotifications(); renderNotifications();
+  if (ids.length) { const { error } = await sgDb.from('notifications').update({ read_at: new Date().toISOString() }).in('id', ids); if (error) console.warn(error); }
+}
+function clearNotifications() {
+  sgLocalNotifs = [];
+  sgRemoteNotifs = sgRemoteNotifs.filter(n => n.requestId);   // pending approvals stay until decided
+  try { localStorage.setItem('sg_notif_cleared_' + currentUser.id, String(Date.now())); } catch (e) { /* ignore */ }
+  sgRebuildNotifications(); renderNotifications();
+  document.getElementById('notifications-dropdown')?.classList.add('hidden');
+}
+function renderNotifications() {
+  const list = document.getElementById('notifications-list');
+  const badge = document.getElementById('notification-badge');
+  const unread = notificationsData.filter(n => !n.read).length;
+  if (badge) { badge.textContent = unread; badge.classList.toggle('hidden', unread === 0); }
+  if (!list) return;
+  if (!notificationsData.length) { list.innerHTML = '<div class="p-4 text-center text-slate-400">No notifications</div>'; return; }
+  list.innerHTML = notificationsData.map(n => {
+    const date = n.time ? new Date(n.time).toLocaleString() : '';
+    const pending = n.requestId && sgIsAdmin() && pendingRoleRequests.some(r => String(r.id) === String(n.requestId));
+    const actions = pending
+      ? `<div class="flex gap-2 mt-2">
+           <button onclick="decideRoleRequest('${sgEsc(n.requestId)}','approved')" class="px-2.5 py-1 rounded-md bg-emerald-600 text-white text-[10px] font-semibold hover:bg-emerald-700">Accept</button>
+           <button onclick="decideRoleRequest('${sgEsc(n.requestId)}','denied')" class="px-2.5 py-1 rounded-md bg-rose-600 text-white text-[10px] font-semibold hover:bg-rose-700">Deny</button>
+         </div>`
+      : (n.read ? '<span class="text-[9px] text-slate-400 font-semibold">READ</span>'
+                : `<button onclick="markNotificationRead('${sgEsc(n.id)}')" class="mt-1 text-[10px] accent-text font-semibold hover:underline">Mark as Read</button>`);
+    return `<div class="p-3 ${n.read ? 'opacity-60' : 'hover:bg-slate-50'} transition-all flex items-start gap-2.5">
+      <div class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${n.read ? 'bg-slate-300' : n.type === 'alert' ? 'bg-rose-500' : n.type === 'success' ? 'bg-emerald-500' : 'bg-blue-500'}"></div>
+      <div class="flex-1 min-w-0">
+        <div class="font-semibold text-slate-800 text-[11px]">${sgEsc(n.title)}</div>
+        <div class="text-slate-500 text-[10px] mt-0.5">${sgEsc(n.message)}</div>
+        <div class="text-slate-400 text-[9px] mt-1">${sgEsc(date)}</div>
+        ${actions}
+      </div></div>`;
+  }).join('');
+}
+
+/* ---------- ACTIVITY LOG + INVENTORY HISTORY ---------- */
+function sgLogBranchId(branchRef) {
+  const b = getBranchById(branchRef);
+  if (b) return b.id;
+  return sgIsAdmin() ? null : (currentUser?.branchId || null);
+}
+function logActivity(branch, sku, action, status) {
+  const b = getBranchById(branch);
+  const label = b ? branchDisplayName(b) : (branch || 'Global');
+  activityLogs.unshift({ branch: label, sku: sku || 'SYSTEM', action, time: new Date().toLocaleString(), status: status || 'Updated' });
+  if (activityLogs.length > 5) activityLogs.pop();
+  updateDashboardMetrics();
+  if (sgDb && sgActive) {
+    sgLastWrite = Date.now();
+    sgDb.from('activity_logs').insert({ branch_id: sgLogBranchId(branch), branch_label: label, sku: sku || 'SYSTEM', action, status: status || 'Updated' })
+      .then(({ error }) => { if (error) console.warn('activity log:', error.message); });
+  }
+}
+function recordInventoryHistory(item, action, change) {
+  const entry = {
+    id: 'local-' + Date.now(), timestamp: new Date().toISOString(),
+    name: item.name || 'Unknown item', sku: item.sku || '-', branch: branchDisplayName(item.branch),
+    action, change: Number(change) || 0, user: currentUser?.name || currentUser?.email || 'System'
+  };
+  inventoryHistory.unshift(entry);
+  inventoryHistory = inventoryHistory.slice(0, 200);
+  renderInventoryHistory();
+  if (sgDb && sgActive) {
+    sgLastWrite = Date.now();
+    sgDb.from('inventory_history').insert({
+      branch_id: sgLogBranchId(item.branch), branch_label: entry.branch, item_name: entry.name, sku: entry.sku,
+      action, change: entry.change, user_name: entry.user
+    }).then(({ error }) => { if (error) console.warn('history:', error.message); });
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => { stockgrindInit().catch(err => { console.error(err); stockgrindShowAuthMessage(err.message || 'Stock Grind connection failed.', 'error'); }); });
+/* ---------- BRANCHES (admin creates, assigns people; everyone sees live) ---------- */
+function sgTeamOf(branchId) {
+  return usersData.filter(u => u.branchId === branchId && u.status === 'active' && u.role !== 'Global Admin');
+}
+function sgBranchNameById(id) { return id ? (getBranchById(id)?.name || 'another branch') : 'unassigned'; }
+
+function renderBranchesGrid() {
+  const grid = document.getElementById('branches-grid');
+  if (!grid) return;
+  const perm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+  const admin = sgIsAdmin();
+  branchesData.forEach(b => { b.used = inventoryData.filter(i => i.branch === b.id).reduce((s, i) => s + (Number(i.qty) || 0), 0); });
+
+  if (!branchesData.length) {
+    grid.innerHTML = `<div class="col-span-2 py-10 text-center text-slate-400 bg-white rounded-2xl border border-slate-200/80">${
+      admin ? 'No branch hubs yet. Click "+ Add New Branch" to create one.'
+            : 'You are not assigned to a branch yet. Ask your Global Admin to assign you.'}</div>`;
+  } else {
+    const assignable = usersData.filter(u => u.status === 'active' && u.role !== 'Global Admin');
+    grid.innerHTML = branchesData.map((b, idx) => {
+      const percent = b.capacity > 0 ? Math.min(100, Math.round((b.used / b.capacity) * 100)) : 0;
+      const team = sgTeamOf(b.id);
+      const managers = team.filter(u => u.role === 'Branch Manager').map(u => u.name);
+      const managerText = managers.length ? managers.join(', ') : (b.lead || 'Not assigned');
+      const del = perm.canDeleteBranch
+        ? `<button onclick="deleteBranch(${idx})" title="Delete branch" class="text-slate-300 accent-text text-xs"><i class="fa-solid fa-trash"></i></button>` : '';
+      const chips = team.length ? team.map(u => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-full text-xs">
+            <i class="fa-solid ${u.role === 'Branch Manager' ? 'fa-user-tie' : 'fa-box'} text-slate-400"></i>
+            <span class="font-semibold text-slate-700">${sgEsc(u.name)}</span>
+            <span class="text-slate-400">${u.role === 'Branch Manager' ? 'Manager' : 'Staff'}</span>
+            ${admin ? `<button onclick="sgAssignBranch('${sgEsc(u.id)}', null)" title="Remove from this branch" class="text-slate-300 hover:text-rose-600"><i class="fa-solid fa-xmark"></i></button>` : ''}
+          </span>`).join('') : '<span class="text-xs text-slate-400">No staff assigned yet.</span>';
+      const assignSel = admin ? `
+          <select onchange="if(this.value){sgAssignBranch(this.value,'${sgEsc(b.id)}');this.value='';}" class="mt-2 w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs outline-none">
+            <option value="">+ Assign a manager / staff member to this branch...</option>
+            ${assignable.filter(u => u.branchId !== b.id).map(u => `<option value="${sgEsc(u.id)}">${sgEsc(u.name)} - ${sgEsc(u.role)} (${sgEsc(u.branchId ? 'now: ' + sgBranchNameById(u.branchId) : 'unassigned')})</option>`).join('')}
+          </select>` : '';
+      return `
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-slate-800 text-xl">${sgEsc(b.name)}</h3>
+              <p class="text-sm text-slate-600 mt-1"><i class="fa-solid fa-location-dot w-4"></i> Location: <span class="font-semibold">${sgEsc(b.location || 'Not set')}</span></p>
+              <p class="text-sm text-slate-600"><i class="fa-solid fa-user-tie w-4"></i> Manager: <span class="font-semibold">${sgEsc(managerText)}</span></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 bg-emerald-50 text-emerald-600 border border-emerald-200 text-sm rounded-full font-semibold">${sgEsc(b.status)}</span>
+              ${del}
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex flex-wrap justify-between gap-x-3 text-sm font-semibold">
+              <span class="text-slate-600">Storage Capacity: max ${b.capacity.toLocaleString()} units</span>
+              <span class="text-slate-800">Current stock: ${b.used.toLocaleString()} units (${percent}% full)</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-3"><div class="accent-gradient h-3 rounded-full" style="width: ${percent}%"></div></div>
+          </div>
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Team</div>
+            <div class="flex flex-wrap gap-2">${chips}</div>
+            ${assignSel}
+          </div>
+        </div>`;
+    }).join('');
+  }
+  populateBranchDropdowns();
+  saveAllState();
+  updateDashboardMetrics();
+}
+
+function handleAddBranch(e) {
+  e.preventDefault();
+  const perm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+  if (!perm.canCreateBranch) { alert('Permission Denied: Only a Global Admin can create branches.'); return; }
+  const name = document.getElementById('modal-branch-name').value.trim();
+  const lead = (document.getElementById('modal-branch-manager').value || '').trim();
+  const capacity = parseInt(document.getElementById('modal-branch-capacity').value) || 0;
+  const location = document.getElementById('modal-branch-location').value.trim();
+  if (!name) return;
+  branchesData.push({ id: crypto.randomUUID(), name, lead, location, used: 0, capacity, status: 'Active' });
+  logActivity(name, 'HUB', 'Branch Configured', 'Active');
+  addNotification('Branch Created', `New branch hub '${name}' configured. Assign its manager and staff from the branch card.`, 'info');
+  sgToast('Branch created. Assign its manager and staff on the branch card.', 'success');
+  renderBranchesGrid();
+  closeModal('branch-modal');
+}
+function deleteBranch(index) {
+  const perm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+  if (!perm.canDeleteBranch) { alert('Permission Denied: Only a Global Admin can delete branches.'); return; }
+  const branch = branchesData[index];
+  if (!branch) return;
+  if (!confirm(`Delete "${branch.name}"?\n\nThis also deletes its inventory and dispatch records for everyone, and unassigns its staff.`)) return;
+  logActivity(branch.name, 'HUB', 'Branch Removed', 'Offline');
+  branchesData.splice(index, 1);
+  inventoryData = inventoryData.filter(i => i.branch !== branch.id);
+  ordersData = ordersData.filter(o => o.dest !== branch.id);
+  usersData.forEach(u => { if (u.branchId === branch.id) { u.branchId = null; u.branch = 'All Branches'; } });
+  sgToast('Branch deleted', 'success');
+  renderBranchesGrid(); renderInventoryTable(); renderOrdersTable(); renderUsersTable();
+}
+
+/* ---------- USERS: pending requests, approval, assignment (admin) ---------- */
+function sgRenderPending() {
+  const card = document.getElementById('pending-requests-card');
+  if (!card) return;
+  const list = document.getElementById('pending-requests-list');
+  if (!sgIsAdmin() || !pendingRoleRequests.length) { card.classList.add('hidden'); return; }
+  card.classList.remove('hidden');
+  document.getElementById('pending-count').textContent = pendingRoleRequests.length;
+  list.innerHTML = pendingRoleRequests.map(r => `
+    <div class="p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="font-semibold text-slate-800 text-sm">${sgEsc(r.name)}</div>
+        <div class="text-[11px] text-slate-500">${sgEsc(r.email)} &middot; wants <b>${sgEsc(r.role)}</b> &middot; ${sgEsc(new Date(r.requestedAt).toLocaleString())}</div>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="decideRoleRequest('${sgEsc(r.id)}','approved')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Accept &amp; assign branch</button>
+        <button type="button" onclick="decideRoleRequest('${sgEsc(r.id)}','denied')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Deny</button>
+      </div>
+    </div>`).join('');
+}
+
+function decideRoleRequest(requestId, decision) {
+  if (!sgIsAdmin()) { alert('Permission Denied: Only a Global Admin can approve or deny registration requests.'); return; }
+  const r = pendingRoleRequests.find(x => String(x.id) === String(requestId));
+  if (!r) { sgToast('That request was already handled.', 'info'); sgScheduleReload(0); return; }
+  if (decision === 'denied') {
+    if (!confirm(`Deny the request from ${r.name} (${r.email})?`)) return;
+    sgReview(requestId, 'denied', null, null);
+    return;
+  }
+  document.getElementById('approve-request-id').value = r.id;
+  document.getElementById('approve-summary').innerHTML = `<b>${sgEsc(r.name)}</b><br>${sgEsc(r.email)}<br>Requested role: ${sgEsc(r.role)}`;
+  document.getElementById('approve-role').value = r.role;
+  const sel = document.getElementById('approve-branch');
+  sel.innerHTML = branchesData.map(b => `<option value="${sgEsc(b.id)}">${sgEsc(b.name)}${b.location ? ' - ' + sgEsc(b.location) : ''}</option>`).join('');
+  document.getElementById('approve-no-branch').classList.toggle('hidden', branchesData.length > 0);
+  document.getElementById('approve-submit').disabled = branchesData.length === 0;
+  document.getElementById('approve-modal').classList.remove('hidden');
+  document.getElementById('notifications-dropdown')?.classList.add('hidden');
+}
+function submitApproval(e) {
+  e.preventDefault();
+  const id = document.getElementById('approve-request-id').value;
+  const branchId = document.getElementById('approve-branch').value;
+  const role = document.getElementById('approve-role').value;
+  if (!branchId) { sgToast('Create a branch first, then approve.', 'error'); return; }
+  document.getElementById('approve-modal').classList.add('hidden');
+  sgReview(id, 'approved', branchId, role);
+}
+async function sgReview(requestId, decision, branchId, role) {
+  const { error } = await sgDb.rpc('review_registration_request', { p_request_id: requestId, p_decision: decision, p_branch_id: branchId, p_role: role });
+  if (error) { sgToast(error.message || 'Could not update the request.', 'error'); return; }
+  sgToast(decision === 'approved' ? 'Approved. They can sign in now and will see their branch.' : 'Registration request denied.', decision === 'approved' ? 'success' : 'info');
+  await sgReloadAndRender();
+}
+async function sgUpdateProfile(userId, patch, okMsg) {
+  const { data, error } = await sgDb.from('profiles').update(patch).eq('id', userId).select('id');
+  if (error || !data?.length) { sgToast(error?.message || 'Could not update this user.', 'error'); await sgReloadAndRender(); return false; }
+  sgLastWrite = Date.now();
+  if (okMsg) sgToast(okMsg, 'success');
+  await sgReloadAndRender();
+  return true;
+}
+async function sgAssignBranch(userId, branchId) {
+  if (!sgIsAdmin()) return;
+  const u = usersData.find(x => x.id === userId);
+  if (!u) return;
+  const ok = await sgUpdateProfile(userId, { branch_id: branchId || null },
+    branchId ? `${u.name} assigned to ${sgBranchNameById(branchId)}.` : `${u.name} removed from their branch.`);
+  if (ok) logActivity(branchId || 'Global', 'USER', `${u.name} ${branchId ? 'assigned' : 'unassigned'}`, 'Updated');
+}
+async function sgChangeRole(userId, role) {
+  if (!sgIsAdmin() || !['Branch Manager', 'Inventory Staff'].includes(role)) return;
+  await sgUpdateProfile(userId, { role }, 'Role updated.');
+}
+async function sgSetUserStatus(userId, status) {
+  if (!sgIsAdmin()) return;
+  const u = usersData.find(x => x.id === userId);
+  if (!u) return;
+  if (status === 'active' && u.role !== 'Global Admin' && !u.branchId) { sgToast('Assign a branch first, then activate.', 'error'); return; }
+  await sgUpdateProfile(userId, { status }, status === 'active' ? 'Account activated.' : 'Account suspended. They are signed out.');
+}
+function renderUsersTable() {
+  const tbody = document.getElementById('users-table-body');
+  if (!tbody) return;
+  if (!sgIsAdmin()) { tbody.innerHTML = ''; return; }
+  const rows = usersData.filter(u => u.status !== 'pending');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">No approved users yet. New registrations appear above for you to accept.</td></tr>'; return; }
+  const branchOpts = sel => '<option value="">Unassigned</option>' + branchesData.map(b => `<option value="${sgEsc(b.id)}" ${b.id === sel ? 'selected' : ''}>${sgEsc(b.name)}</option>`).join('');
+  tbody.innerHTML = rows.map(u => {
+    const self = u.id === currentUser.id;
+    const isAdminRow = u.role === 'Global Admin';
+    const badgeCls = u.status === 'active' ? 'bg-emerald-100 text-emerald-700' : u.status === 'suspended' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700';
+    const branchCell = isAdminRow ? 'All Branches'
+      : `<select onchange="sgAssignBranch('${sgEsc(u.id)}', this.value || null)" class="p-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs outline-none">${branchOpts(u.branchId)}</select>`;
+    const roleCell = isAdminRow ? '<span class="font-semibold">Global Admin</span>'
+      : `<select onchange="sgChangeRole('${sgEsc(u.id)}', this.value)" class="p-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs outline-none">
+           <option ${u.role === 'Branch Manager' ? 'selected' : ''}>Branch Manager</option><option ${u.role === 'Inventory Staff' ? 'selected' : ''}>Inventory Staff</option></select>`;
+    const action = (self || isAdminRow) ? '<span class="text-slate-300" title="Admin accounts are managed in Supabase"><i class="fa-solid fa-user-lock"></i></span>'
+      : u.status === 'active'
+        ? `<button onclick="sgSetUserStatus('${sgEsc(u.id)}','suspended')" class="px-2.5 py-1 border border-amber-300 text-amber-700 rounded-lg text-[11px] font-semibold hover:bg-amber-50">Suspend</button>`
+        : `<button onclick="sgSetUserStatus('${sgEsc(u.id)}','active')" class="px-2.5 py-1 border border-emerald-300 text-emerald-700 rounded-lg text-[11px] font-semibold hover:bg-emerald-50">Activate</button>`;
+    return `<tr class="hover:bg-slate-50/50">
+      <td class="py-3.5 px-6 font-medium"><div class="flex items-center gap-2"><span>${sgEsc(u.name)}</span>${self ? '<span class="px-1.5 py-0.5 bg-blue-100 text-blue-700 text-[9px] font-bold rounded">YOU</span>' : ''}</div><div class="text-[11px] text-slate-400">${sgEsc(u.email)}</div></td>
+      <td class="py-3.5 px-6">${branchCell}</td>
+      <td class="py-3.5 px-6">${roleCell}</td>
+      <td class="py-3.5 px-6 text-center"><span class="px-2 py-0.5 ${badgeCls} text-[10px] font-semibold rounded-full capitalize">${sgEsc(u.status)}</span></td>
+      <td class="py-3.5 px-6 text-center">${action}</td></tr>`;
+  }).join('');
+}
+function handleAddUser(e) { if (e?.preventDefault) e.preventDefault(); sgToast('New people register in the Branch & Staff portal; you accept them here.', 'info'); closeModal('user-modal'); }
+function deleteUser(id) { sgSetUserStatus(id, 'suspended'); }
+
+/* ---------- misc overrides ---------- */
+function clearAllData() {
+  const perm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+  if (!perm.canClearData) { alert('Permission Denied: Only Global Admin can clear system data.'); return; }
+  if (!confirm('Delete ALL branches, inventory and dispatches for EVERY user? User accounts are kept. This cannot be undone.')) return;
+  branchesData = []; inventoryData = []; ordersData = [];
+  renderSettingsUI(); renderInventoryTable(); renderBranchesGrid(); renderOrdersTable(); renderUsersTable();
+  sgToast('All branch data cleared.', 'info');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  stockgrindInit().catch(err => { console.error(err); sgLoading = false; sgToast(err.message || 'Stock Grind connection failed.', 'error'); });
+});
+
 </script>
 </body>
 </html>
