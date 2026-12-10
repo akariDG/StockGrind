@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stock Grind - Branch & Staff Portal</title>
+    <title>Stock Grind - Admin Console</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -322,7 +322,7 @@
                 </div>
                 <div>
                     <h1 class="text-white font-bold text-base leading-none">Stock Grind</h1>
-                    <span class="text-[10px] text-slate-400 tracking-wider uppercase font-medium">BRANCH & STAFF PORTAL</span>
+                    <span class="text-[10px] text-slate-400 tracking-wider uppercase font-medium">ADMIN CONSOLE</span>
                 </div>
             </div>
             <span class="px-3 py-1 bg-slate-800 text-emerald-400 border border-slate-700 rounded-full text-xs font-semibold flex items-center gap-2">
@@ -334,8 +334,8 @@
         <main class="flex-1 flex items-center justify-center p-6">
             <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200/80 overflow-hidden">
                 <div class="bg-[#0f172a] p-6 text-white text-center">
-                    <h2 class="text-xl font-bold">Stock Grind <span class="text-[10px] align-middle ml-1 px-2 py-0.5 rounded-full bg-slate-800 text-sky-300 font-semibold tracking-wider">BRANCH &amp; STAFF</span></h2>
-                    <p class="text-xs text-slate-400 mt-1">Sign in, or request a Branch Manager / Inventory Staff account</p>
+                    <h2 class="text-xl font-bold">Stock Grind <span class="text-[10px] align-middle ml-1 px-2 py-0.5 rounded-full bg-slate-800 text-sky-300 font-semibold tracking-wider">ADMIN</span></h2>
+                    <p class="text-xs text-slate-400 mt-1" id="auth-subtitle">Sign in with your Global Admin account</p>
                     
                     <div class="grid grid-cols-2 bg-slate-900/80 p-1 rounded-xl mt-5 text-xs font-semibold">
                         <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-lg text-white bg-slate-800 shadow-sm transition-all flex items-center justify-center gap-2">
@@ -384,6 +384,20 @@
                             <i class="fa-solid fa-arrow-right text-[10px]"></i>
                         </button>
                     </form>
+                    <button type="button" onclick="showRecovery()" class="w-full text-center text-[11px] text-slate-500 hover:text-blue-600 hover:underline">Can't sign in as admin? Recover admin access</button>
+                </div>
+
+                <!-- ADMIN RECOVERY FORM -->
+                <div id="auth-form-recovery" class="p-6 space-y-3 text-xs hidden">
+                    <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-[11px] leading-relaxed">Enter the recovery key to create a Global Admin account, or to reset the password of an existing one. Inventory, branches and orders are not touched.</div>
+                    <form onsubmit="handleAdminRecovery(event)" class="space-y-3">
+                        <input type="password" id="recovery-key" required placeholder="Recovery key" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500">
+                        <input type="text" id="recovery-name" required placeholder="Full name" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500">
+                        <input type="email" id="recovery-email" required placeholder="Admin email" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500">
+                        <input type="password" id="recovery-password" required minlength="8" placeholder="New password (min. 8 characters)" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500">
+                        <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs">Recover Admin Access</button>
+                        <button type="button" onclick="switchAuthTab('login')" class="w-full text-center text-[11px] text-slate-500 hover:underline">Back to log in</button>
+                    </form>
                 </div>
 
                 <!-- SIGNUP FORM -->
@@ -406,12 +420,11 @@
                         </div>
 
                         <div>
-                            <label class="block font-semibold text-slate-600 mb-1 uppercase tracking-wider text-[10px]">PREFERRED ROLE</label>
+                            <label class="block font-semibold text-slate-600 mb-1 uppercase tracking-wider text-[10px]">ROLE</label>
                             <div class="relative">
                                 <i class="fa-regular fa-shield-halved absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                                <select id="signup-role" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500 appearance-none">
-                                    <option>Branch Manager</option>
-                                    <option>Inventory Staff</option>
+                                <select id="signup-role" disabled class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500 appearance-none">
+                                    <option>Global Admin</option>
                                 </select>
                             </div>
                         </div>
@@ -446,7 +459,7 @@
 
                         <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs transition-all shadow-md flex items-center justify-center gap-2">
                             <i class="fa-solid fa-user-plus text-[10px]"></i>
-                            <span>Register Account</span>
+                            <span>Register Global Admin</span>
                         </button>
                     </form>
                 </div>
@@ -550,7 +563,7 @@
                     <span class="nav-logout-label">Log Out</span>
                 </button>
                 <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
-                    <span class="sidebar-version">Stock Grind v2.5.0 · Branch &amp; Staff</span>
+                    <span class="sidebar-version">Stock Grind v2.5.0 · Admin</span>
                     <span id="auto-po-status-badge" class="px-1.5 py-0.5 bg-emerald-950 text-emerald-400 rounded text-[10px] font-semibold border border-emerald-800/50">Auto-PO: ON</span>
                 </div>
             </div>
@@ -1288,10 +1301,10 @@
 
         // ===== APP EDITION =====
         // Both editions share the same data keys (sg_users, sg_inventory, ...) but keep separate sign-in sessions.
-        const APP_MODE = 'staff';
-        const APP_ALLOWED_ROLES = ['Branch Manager', 'Inventory Staff'];
-        const SESSION_KEY = 'sg_session_staff';
-        const OTHER_PORTAL_HINT = 'Global Admins must sign in through the Admin Console.';
+        const APP_MODE = 'admin';
+        const APP_ALLOWED_ROLES = ['Global Admin'];
+        const SESSION_KEY = 'sg_session_admin';
+        const OTHER_PORTAL_HINT = 'Branch Managers and Inventory Staff must sign in through the Branch & Staff Portal.';
 
         const ROLE_PERMISSIONS = {
             'Global Admin': {
@@ -1553,6 +1566,7 @@
         }
 
         function switchAuthTab(tab) {
+            document.getElementById('auth-form-recovery')?.classList.add('hidden');
             const loginBtn = document.getElementById('auth-tab-login');
             const signupBtn = document.getElementById('auth-tab-signup');
             const loginForm = document.getElementById('auth-form-login');
@@ -1631,10 +1645,10 @@
 
         function handleSignupSubmit(e) {
             e.preventDefault();
+            if (APP_MODE === 'admin') { return handleAdminSetup(); }
             const name = document.getElementById('signup-name').value.trim();
             const email = document.getElementById('signup-email').value.trim().toLowerCase();
             const role = document.getElementById('signup-role').value;
-            if (!APP_ALLOWED_ROLES.includes(role)) { alert('Please choose Branch Manager or Inventory Staff.'); return; }
             const pass = document.getElementById('signup-password').value;
             const confirmPass = document.getElementById('signup-confirm-password').value;
 
@@ -1680,7 +1694,88 @@
             document.getElementById('login-email').value = email;
         }
 
-        function refreshAuthMode() { /* no mode-specific auth changes in the Branch & Staff edition */ }
+        // One-time creation of the first Global Admin (nobody else can self-register here).
+        function handleAdminSetup() {
+            usersData = JSON.parse(localStorage.getItem('sg_users')) || [];
+            const adminExists = usersData.some(u => u.role === 'Global Admin');
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim().toLowerCase();
+            const pass = document.getElementById('signup-password').value;
+            const confirmPass = document.getElementById('signup-confirm-password').value;
+            if (pass !== confirmPass) { alert('Passwords do not match.'); return; }
+            if (usersData.some(u => u.email.toLowerCase() === email)) {
+                alert('An account with this email already exists.');
+                return;
+            }
+            if (adminExists) {
+                // An existing Global Admin must approve any additional admin account.
+                pendingRoleRequests = JSON.parse(localStorage.getItem('sg_pending_role_requests')) || [];
+                if (pendingRoleRequests.some(r => r.email.toLowerCase() === email)) { alert('A registration request for this email is already pending.'); return; }
+                const requestId = Date.now();
+                pendingRoleRequests.push({ id: requestId, name, email, password: pass, role: 'Global Admin', requestedAt: getApplicationDate().toISOString() });
+                saveAllState();
+                addNotification('Role Approval Required', `${name} (${email}) requested the role Global Admin.`, 'alert');
+                const n = notificationsData.find(x => x.title === 'Role Approval Required' && x.message.includes(email));
+                if (n) n.requestId = requestId;
+                saveAllState();
+                document.querySelector('#auth-form-signup form')?.reset();
+                switchAuthTab('login');
+                alert('Your Global Admin request was sent. An existing Global Admin must approve it before you can sign in.');
+                return;
+            }
+            usersData.push({ id: Date.now(), name, email, password: pass, role: 'Global Admin', branch: 'All Branches', status: 'Active' });
+            saveAllState();
+            document.querySelector('#auth-form-signup form')?.reset();
+            refreshAuthMode();
+            switchAuthTab('login');
+            document.getElementById('login-email').value = email;
+            showToast('Global Admin account created. You can now sign in.', 'success');
+        }
+
+        // Admin edition: the Admin Setup tab only exists until the first Global Admin is created.
+        function refreshAuthMode() {
+            if (APP_MODE !== 'admin') return;
+            const users = JSON.parse(localStorage.getItem('sg_users')) || [];
+            const hasAdmin = users.some(u => u.role === 'Global Admin');
+            const signupBtn = document.getElementById('auth-tab-signup');
+            const subtitle = document.getElementById('auth-subtitle');
+            if (signupBtn) signupBtn.style.display = '';
+            if (subtitle) subtitle.textContent = hasAdmin
+                ? 'Sign in, or request a Global Admin account (requires approval)'
+                : 'No Global Admin exists yet. Sign Up to create the first account.';
+        }
+
+        // CHANGE THIS KEY before you deploy. Anyone who knows it can create or reset a Global Admin.
+        const ADMIN_RECOVERY_KEY = null; // Disabled: browser-side recovery secrets are not secure.
+
+        function showRecovery() {
+            document.getElementById('auth-form-login').classList.add('hidden');
+            document.getElementById('auth-form-signup').classList.add('hidden');
+            document.getElementById('auth-form-recovery').classList.remove('hidden');
+        }
+
+        function handleAdminRecovery(e) {
+            e.preventDefault();
+            if (document.getElementById('recovery-key').value !== ADMIN_RECOVERY_KEY) { alert('Incorrect recovery key.'); return; }
+            const name = document.getElementById('recovery-name').value.trim();
+            const email = document.getElementById('recovery-email').value.trim().toLowerCase();
+            const pass = document.getElementById('recovery-password').value;
+            usersData = JSON.parse(localStorage.getItem('sg_users')) || [];
+            pendingRoleRequests = JSON.parse(localStorage.getItem('sg_pending_role_requests')) || [];
+            const existing = usersData.find(u => u.email.toLowerCase() === email);
+            if (existing) {
+                existing.role = 'Global Admin'; existing.password = pass; existing.status = 'Active'; existing.branch = 'All Branches';
+                if (name) existing.name = name;
+            } else {
+                usersData.push({ id: Date.now(), name, email, password: pass, role: 'Global Admin', branch: 'All Branches', status: 'Active' });
+            }
+            pendingRoleRequests = pendingRoleRequests.filter(r => r.email.toLowerCase() !== email);
+            saveAllState();
+            document.querySelector('#auth-form-recovery form')?.reset();
+            switchAuthTab('login');
+            document.getElementById('login-email').value = email;
+            showToast('Admin access recovered. You can now sign in.', 'success');
+        }
 
         function launchDashboard() {
             document.getElementById('auth-screen').classList.add('hidden');
