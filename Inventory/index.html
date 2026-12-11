@@ -1297,6 +1297,7 @@
             'Global Admin': {
                 allowedTabs: ['dashboard', 'inventory', 'branches', 'orders', 'reports', 'settings'],
                 canCreateItem: true,
+                canEditItem: true,
                 canDeleteItem: true,
                 canCreateBranch: true,
                 canDeleteBranch: true,
@@ -1315,6 +1316,7 @@
             'Branch Manager': {
                 allowedTabs: ['dashboard', 'inventory', 'branches', 'orders', 'reports', 'settings'],
                 canCreateItem: true,
+                canEditItem: true,
                 canDeleteItem: false,
                 canCreateBranch: false,
                 canDeleteBranch: false,
@@ -1331,8 +1333,9 @@
                 canEditAutomations: true
             },
             'Inventory Staff': {
-                allowedTabs: ['dashboard', 'inventory', 'orders', 'settings'],
-                canCreateItem: true,
+                allowedTabs: ['dashboard', 'inventory', 'branches', 'orders', 'reports', 'settings'],
+                canCreateItem: false,
+                canEditItem: false,
                 canDeleteItem: false,
                 canCreateBranch: false,
                 canDeleteBranch: false,
@@ -2007,6 +2010,10 @@
                         ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 bg-rose-100 text-rose-700 border border-rose-300 text-sm font-bold rounded-full"><i class="fa-solid fa-triangle-exclamation"></i>Low Stock</span>`
                         : `<span class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 text-emerald-700 border border-emerald-300 text-sm font-bold rounded-full"><i class="fa-solid fa-circle-check"></i>In Stock</span>`;
 
+                    const editBtnHtml = perm.canEditItem
+                        ? `<button onclick="editItem(${item.id})" title="Edit name, SKU, category, quantity, price or branch" class="inline-flex items-center gap-1.5 px-3 py-1.5 mr-2 border border-slate-300 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-pen-to-square"></i>Edit</button>`
+                        : `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 mr-2 text-sm text-slate-400"><i class="fa-solid fa-eye"></i>View only</span>`;
+
                     const deleteBtnHtml = perm.canDeleteItem 
                         ? `<button onclick="deleteItem(${item.id})" aria-label="Delete item" title="Delete item" class="px-2.5 py-1.5 border border-rose-200 text-rose-600 rounded-lg text-sm hover:bg-rose-50"><i class="fa-solid fa-trash"></i></button>`
                         : `<span class="text-slate-300 cursor-not-allowed"><i class="fa-solid fa-lock"></i></span>`;
@@ -2021,7 +2028,7 @@
                             <td class="py-4 px-6 text-right">${appSettings.currency}${item.price.toFixed(2)}</td>
                             <td class="py-4 px-6 text-center">${statusBadge}</td>
                             <td class="py-4 px-6 text-center whitespace-nowrap">
-                                <button onclick="editItem(${item.id})" title="Edit name, SKU, category, quantity, price or branch" class="inline-flex items-center gap-1.5 px-3 py-1.5 mr-2 border border-slate-300 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-pen-to-square"></i>Edit</button>
+                                ${editBtnHtml}
                                 ${deleteBtnHtml}
                             </td>
                         </tr>
@@ -2086,6 +2093,8 @@
         function handleSaveItem(event) {
             event.preventDefault();
             const idInput = document.getElementById('modal-item-id').value;
+            const savePerm = ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'];
+            if (idInput ? !savePerm.canEditItem : !savePerm.canCreateItem) { alert('Permission Denied: Your role has view-only access to inventory.'); return; }
             const name = document.getElementById('modal-item-name').value;
             const sku = document.getElementById('modal-item-sku').value;
             
@@ -2141,6 +2150,7 @@
         }
 
         function editItem(id) {
+            if (!ROLE_PERMISSIONS[currentUser?.role || 'Inventory Staff'].canEditItem) { alert('Permission Denied: Your role has view-only access to inventory.'); return; }
             const item = inventoryData.find(i => i.id === id);
             if (!item) return;
 
