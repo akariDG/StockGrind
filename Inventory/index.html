@@ -3364,7 +3364,7 @@ async function stockgrindInit() {
   if (!stockgrindConfigured()) { sgToast('Supabase is not configured in this HTML file.', 'error'); return; }
   if (!window.supabase?.createClient) { sgToast('Could not load the Supabase library. Check your internet connection.', 'error'); return; }
   sgDb = window.supabase.createClient(STOCKGRIND_SUPABASE_URL, STOCKGRIND_SUPABASE_PUBLISHABLE_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.sessionStorage }
   });
   sgDb.auth.onAuthStateChange(event => {
     if (event === 'SIGNED_OUT' && currentUser && !sgLoggingOut) window.location.reload();
@@ -3605,7 +3605,6 @@ function renderBranchesGrid() {
               <span class="text-slate-600">Storage Capacity: max ${b.capacity.toLocaleString()} units</span>
               <span class="text-slate-800">Current stock: ${b.used.toLocaleString()} units (${percent}% full)</span>
             </div>
-            <div class="text-sm font-semibold text-slate-600">${inventoryData.filter(i => i.branch === b.id).length} item(s) &middot; Stock value: <span class="text-slate-800">${sgEsc(appSettings.currency)}${inventoryData.filter(i => i.branch === b.id).reduce((t, i) => t + (Number(i.qty) || 0) * (Number(i.price) || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
             <div class="w-full bg-slate-100 rounded-full h-3"><div class="accent-gradient h-3 rounded-full" style="width: ${percent}%"></div></div>
           </div>
           <div>
