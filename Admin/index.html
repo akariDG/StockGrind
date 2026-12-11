@@ -337,7 +337,7 @@
                     <h2 class="text-xl font-bold">Stock Grind <span class="text-[10px] align-middle ml-1 px-2 py-0.5 rounded-full bg-slate-800 text-sky-300 font-semibold tracking-wider">ADMIN</span></h2>
                     <p class="text-xs text-slate-400 mt-1" id="auth-subtitle">Sign in with your Global Admin account</p>
                     
-                    <div class="grid grid-cols-2 bg-slate-900/80 p-1 rounded-xl mt-5 text-xs font-semibold">
+                    <div class="grid grid-cols-1 bg-slate-900/80 p-1 rounded-xl mt-5 text-xs font-semibold">
                         <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-lg text-white bg-slate-800 shadow-sm transition-all flex items-center justify-center gap-2">
                             <i class="fa-solid fa-arrow-right-to-bracket text-xs"></i>
                             <span>Log in</span>
@@ -3207,7 +3207,7 @@ document.addEventListener('DOMContentLoaded', () => {
    - Realtime: every change shows up on the other side within a second
    Only the publishable key is used here. Never put a service_role key in HTML.
    ===================================================================== */
-const STOCKGRIND_SUPABASE_URL = 'https://yaflgrbxotyswcboreba.supabase.co';
+const STOCKGRIND_SUPABASE_URL = 'https://ibepwdedygorxtrcjqcx.supabase.co';
 const STOCKGRIND_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_9GomWUUDmoYd97z1frPRAQ_X9bjZaHM';
 
 let sgDb = null, sgChannel = null, sgActive = false, sgLoading = false;
@@ -3730,6 +3730,7 @@ function renderBranchesGrid() {
               <span class="text-slate-600">Storage Capacity: max ${b.capacity.toLocaleString()} units</span>
               <span class="text-slate-800">Current stock: ${b.used.toLocaleString()} units (${percent}% full)</span>
             </div>
+            <div class="text-sm font-semibold text-slate-600">${inventoryData.filter(i => i.branch === b.id).length} item(s) &middot; Stock value: <span class="text-slate-800">${sgEsc(appSettings.currency)}${inventoryData.filter(i => i.branch === b.id).reduce((t, i) => t + (Number(i.qty) || 0) * (Number(i.price) || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
             <div class="w-full bg-slate-100 rounded-full h-3"><div class="accent-gradient h-3 rounded-full" style="width: ${percent}%"></div></div>
           </div>
           <div>
